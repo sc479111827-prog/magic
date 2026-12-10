@@ -1,7 +1,6 @@
 // magic-v3-strict — direct public IPs only, conservative geographic allowlist. No DNS, KV or Cron.
 const SOURCE_URL = 'https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt';
 const MAX_BYTES = 4_000_000;
-const SS_CIPHERS = new Set(['aes-128-gcm','aes-192-gcm','aes-256-gcm','chacha20-ietf-poly1305','xchacha20-ietf-poly1305','2022-blake3-aes-128-gcm','2022-blake3-aes-256-gcm','2022-blake3-chacha20-poly1305']);
 const VM_CIPHERS = new Set(['auto','aes-128-gcm','chacha20-poly1305']);
 const FLAG = /[\u{1F1E6}-\u{1F1FF}]{2}/u;
 const bad = reason => ({ok:false,reason});
@@ -40,25 +39,6 @@ function uri(link,protocol) {
   }
   return good(fragment,label=>base+'#'+encodeURIComponent(label),out=>split(out)[0]===base);
 }
-function shadowsocks(link) {
-  const [base,fragment]=split(link);
-  let body=base.slice(base.indexOf('://')+3).split('?')[0];
-  let userinfo; const at=body.lastIndexOf('@');
-  try {
-    if(at>=0) {
-      userinfo=decoded(body.slice(0,at));
-      if(!userinfo.includes(':')) userinfo=decode64(userinfo);
-      if(!body.slice(at+1)) return bad('invalid_ss');
-    } else {
-      const full=decode64(decoded(body)); const j=full.lastIndexOf('@');
-      if(j<0||!full.slice(j+1)) return bad('invalid_ss'); userinfo=full.slice(0,j);
-    }
-  }catch{return bad('invalid_ss');}
-  const colon=userinfo.indexOf(':');
-  if(colon<1||!userinfo.slice(colon+1)) return bad('invalid_ss');
-  if(!SS_CIPHERS.has(lower(userinfo.slice(0,colon)))) return bad('ss_legacy_or_unknown_cipher');
-  return good(fragment,label=>base+'#'+encodeURIComponent(label),out=>split(out)[0]===base);
-}
 // Locate only top-level JSON keys. Preserve all original JSON bytes except ps.
 // This avoids reserializing numbers, nested objects, or any connection settings.
 function jsonFields(raw) {
@@ -91,13 +71,16 @@ function vmess(link) {
   return good(name,clean,integrity);
 }
 function inspect(link,p) {
-  try {if(p==='vmess')return vmess(link); if(p==='ss')return shadowsocks(link); if(['vless','trojan','hysteria2'].includes(p))return uri(link,p);return bad('unsupported_protocol');}
+  try {if(p==='vmess')return vmess(link); if(['ss','ssr','shadowsocks','shadowsocksr'].includes(p))return bad('shadowsocks_disabled'); if(['vless','trojan','hysteria2'].includes(p))return uri(link,p);return bad('unsupported_protocol');}
   catch{return bad('invalid_or_ambiguous_format');}
 }
 function inc(o,k){o[k]=(o[k]||0)+1;}
 // Geographic classification. Never changes connection data.
-const BANNED = new Set(['RU','US','DE','NL']);
-const VERSION = 'magic-v3-strict';
+const BANNED = new Set(['RU','US','DE','NL','UA']);
+// Country names, common Ukrainian city labels and standalone country code.
+const UKRAINE_LABEL = /(?:^|[^\p{L}\p{N}])(?:ua|ukr|ukraine|ukrainian|ukraina|украин[а-яё]*|україн[а-яіїєґ]*|kyiv|kiev|odesa|odessa|kharkiv|kharkov|lviv|lvov|dnipro|dnepr|киев|київ|одесса|одеса|харьков|харків|львов|львів|днепр|дніпро)(?=$|[^\p{L}\p{N}])/iu;
+function bannedLabels(row) {return [...new Set([...row.flags.filter(c=>BANNED.has(c)), ...(row.ukraineLabel?['UA']:[])])];}
+const VERSION = 'magic-v3.1-strict';
 const CDN_HINT = /cloudflare|akamai|fastly|cloudfront|amazon|google|microsoft|azure|cdn|anycast|edgecast|stackpath|bunny|imperva|incapsula|sucuri|gcore|alibaba|tencent|cachefly|ddos.guard|relay|multi.hop/i;
 function literalIP(host) {
   if(typeof host!=='string')return null;
@@ -121,7 +104,6 @@ function endpoint(link,p){
   const [base,fragment]=split(link); let body=base.slice(base.indexOf('://')+3);
   if(p==='vmess') {const o=JSON.parse(decode64(body));return {host:o.add,extra:fragment};}
   body=body.split('?')[0];
-  if(p==='ss'&&!body.includes('@'))body=decode64(decoded(body));
   const at=body.lastIndexOf('@');if(at<0)return {};
   const m=/^(\[[a-f0-9:]+\]|[^:/?#]+):\d+\/?$/i.exec(body.slice(at+1));
   return {host:m?.[1],extra:''};
@@ -131,6 +113,7 @@ function auditRow(link,p,name,index){
   try {
     const e=endpoint(link,p);const full=decoded(decoded(name+' '+(e.extra||'')));
     row.flags=[...new Set((full.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu)||[]).map(country))];
+    row.ukraineLabel=UKRAINE_LABEL.test(full);
     row.hint=CDN_HINT.test(full);
     const ip=literalIP(e.host);
     if(!ip)return {...row,host:typeof e.host==='string'?e.host:'',reason:e.host?'domain_endpoint':'unparsed_endpoint'};
@@ -144,7 +127,7 @@ export async function geoAudit(rows,token,fetcher=fetch){
     totalAuditedConfigurations:rows.length,publicLiteralIPConfigurations:0,domainConfigurations:0,
     checkedUniqueIPs:0,checkedConfigurations:0,requestedUniqueIPs:0,lookupStatus:'not_needed',cloudflareRangesStatus:'not_needed',
     decisions:counts(),entryCountryByGeoIP:counts(),entryCountryByGeoIPNonCDN:counts(),
-    labelSignals:{configurationsWithBannedFlag:0,byCountry:counts(),unknownOrMultipleFlags:0,singleFlagMismatch:0},
+    labelSignals:{configurationsWithBannedFlag:0,byCountry:counts(),ukraineNameMatches:0,unknownOrMultipleFlags:0,singleFlagMismatch:0},
     candidateByCountry:counts(),candidateByProtocol:counts(),candidateTotal:0,projectedDeliveredTotal:rows.length,candidates:[],allowedEntries:[],
     labelOnlySuspicionTotal:0,entryBannedButAmbiguousTotal:0,
     note:'Strict selection uses public literal entry IPs, GeoIP, ASN, known CDN ranges and label hints. Hidden hops, actual physical route and all CDN networks cannot be verified.'};
@@ -152,8 +135,9 @@ export async function geoAudit(rows,token,fetcher=fetch){
   for(const r of rows){
     const bannedFlags=r.flags.filter(c=>BANNED.has(c));
     if(bannedFlags.length){g.labelSignals.configurationsWithBannedFlag++;for(const c of bannedFlags)inc(g.labelSignals.byCountry,c);}
+    if(r.ukraineLabel)g.labelSignals.ukraineNameMatches++;
     if(r.flags.length!==1)g.labelSignals.unknownOrMultipleFlags++;
-    if(r.reason){inc(g.decisions,r.reason);if(r.reason==='domain_endpoint')g.domainConfigurations++;if(bannedFlags.length)g.labelOnlySuspicionTotal++;}
+    if(r.reason){inc(g.decisions,r.reason);if(r.reason==='domain_endpoint')g.domainConfigurations++;if(bannedLabels(r).length)g.labelOnlySuspicionTotal++;}
     else pending.push(r);
   }
   g.publicLiteralIPConfigurations=pending.length;
@@ -188,7 +172,7 @@ export async function geoAudit(rows,token,fetcher=fetch){
   g.checkedUniqueIPs=valid.size;
   for(const r of pending){
     const v=valid.get(r.ip.text);let decision;
-    const bannedFlags=r.flags.filter(c=>BANNED.has(c));
+    const bannedFlags=bannedLabels(r);
     if(v){
       g.checkedConfigurations++;inc(g.entryCountryByGeoIP,v.country_code);
       if(r.flags.length===1&&r.flags[0]!==v.country_code)g.labelSignals.singleFlagMismatch++;
