@@ -46,3 +46,18 @@ test('exclude all Shadowsocks variants while preserving VLESS, VMess, Trojan and
   const data=l=>JSON.parse(Buffer.from(l.slice(8).split('#')[0],'base64').toString());
   const {ps:oldName,...before}=data(allowed[1]);const {ps:newName,...after}=data(published[1]);assert.deepEqual(after,before);
 });
+
+test('restore DE and NL, reject BY and KZ by GeoIP, flags and explicit labels',async()=>{
+  const allowed=[ok,link('9.9.9.30','🇩🇪 Germany'),link('9.9.9.31','🇳🇱 Netherlands'),link('9.9.9.32','🇩🇪 🇳🇱 sample'),link('9.9.9.33','provided by sample')];
+  const rejected=[link('9.9.9.40','🇫🇷 sample'),link('9.9.9.41','🇫🇷 sample'),link('9.9.9.42','🇩🇪 🇧🇾 sample'),link('9.9.9.43','🇰🇿 sample'),link('9.9.9.44','Belarus'),link('9.9.9.45','Казахстан'),link('9.9.9.46','BY-01'),link('9.9.9.47','KZ-01'),vm('9.9.9.48','🇩🇪 sample','🇧🇾'),link('9.9.9.49','🇩🇪 🇷🇺 sample'),link('9.9.9.50','🇳🇱 🇺🇸 sample'),link('9.9.9.51','🇩🇪 🇺🇦 sample')];
+  const {body,stats}=await generate('test-token',mocked({input:[...allowed,...rejected].join('\n'),countries:{'9.9.9.30':'DE','9.9.9.31':'NL','9.9.9.32':'DE','9.9.9.40':'BY','9.9.9.41':'KZ','9.9.9.49':'DE','9.9.9.50':'NL','9.9.9.51':'DE'}}));
+  assert.equal(stats.version,'magic-v3.2-strict');
+  assert.deepEqual(stats.geoAudit.excludedCountries,['RU','US','UA','BY','KZ']);
+  assert.equal(stats.deliveredTotal,allowed.length);
+  assert.equal(stats.excludedByGeo,rejected.length);
+  assert.equal(stats.deliveredByCountry.DE,2);assert.equal(stats.deliveredByCountry.NL,1);
+  assert.equal(stats.geoAudit.candidateByCountry.BY,1);assert.equal(stats.geoAudit.candidateByCountry.KZ,1);
+  for(const c of ['RU','US','UA','BY','KZ']){assert.equal(stats.deliveredByCountry[c],undefined);assert.equal(stats.deliveredByLabelCountry[c],undefined);}
+  const published=body.split('\n').filter(l=>l.startsWith('vless://'));
+  assert.deepEqual(published.map(l=>l.split('#')[0]),allowed.map(l=>l.split('#')[0]));
+});

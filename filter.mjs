@@ -76,11 +76,15 @@ function inspect(link,p) {
 }
 function inc(o,k){o[k]=(o[k]||0)+1;}
 // Geographic classification. Never changes connection data.
-const BANNED = new Set(['RU','US','DE','NL','UA']);
+const BANNED = new Set(['RU','US','UA','BY','KZ']);
 // Country names, common Ukrainian city labels and standalone country code.
 const UKRAINE_LABEL = /(?:^|[^\p{L}\p{N}])(?:ua|ukr|ukraine|ukrainian|ukraina|украин[а-яё]*|україн[а-яіїєґ]*|kyiv|kiev|odesa|odessa|kharkiv|kharkov|lviv|lvov|dnipro|dnepr|киев|київ|одесса|одеса|харьков|харків|львов|львів|днепр|дніпро)(?=$|[^\p{L}\p{N}])/iu;
-function bannedLabels(row) {return [...new Set([...row.flags.filter(c=>BANNED.has(c)), ...(row.ukraineLabel?['UA']:[])])];}
-const VERSION = 'magic-v3.1-strict';
+// Match explicit country names and common city labels. Avoid English lowercase "by".
+const BELARUS_LABEL = /(?:^|[^\p{L}\p{N}])(?:belarus(?:ian)?|byelorussia|беларус[а-яё]*|белорус[а-яё]*|мінск|минск|minsk|gomel|гомель|grodno|гродно|vitebsk|витебск|mogilev|могилев)(?=$|[^\p{L}\p{N}])/iu;
+const BELARUS_CODE = /(?:^|[^\p{L}\p{N}])BY(?=$|[^\p{L}\p{N}])/u;
+const KAZAKHSTAN_LABEL = /(?:^|[^\p{L}\p{N}])(?:kz|kazakhstan|kazakh|казахстан[а-яё]*|қазақстан[а-яәіңғүұқөһ]*|astana|almaty|nur[- ]sultan|астана|алматы|алма[- ]ата|нур[- ]султан)(?=$|[^\p{L}\p{N}])/iu;
+function bannedLabels(row) {return [...new Set([...row.flags.filter(c=>BANNED.has(c)), ...(row.ukraineLabel?['UA']:[]), ...(row.belarusLabel?['BY']:[]), ...(row.kazakhstanLabel?['KZ']:[])])];}
+const VERSION = 'magic-v3.2-strict';
 const CDN_HINT = /cloudflare|akamai|fastly|cloudfront|amazon|google|microsoft|azure|cdn|anycast|edgecast|stackpath|bunny|imperva|incapsula|sucuri|gcore|alibaba|tencent|cachefly|ddos.guard|relay|multi.hop/i;
 function literalIP(host) {
   if(typeof host!=='string')return null;
@@ -114,6 +118,8 @@ function auditRow(link,p,name,index){
     const e=endpoint(link,p);const full=decoded(decoded(name+' '+(e.extra||'')));
     row.flags=[...new Set((full.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu)||[]).map(country))];
     row.ukraineLabel=UKRAINE_LABEL.test(full);
+    row.belarusLabel=BELARUS_LABEL.test(full)||BELARUS_CODE.test(full);
+    row.kazakhstanLabel=KAZAKHSTAN_LABEL.test(full);
     row.hint=CDN_HINT.test(full);
     const ip=literalIP(e.host);
     if(!ip)return {...row,host:typeof e.host==='string'?e.host:'',reason:e.host?'domain_endpoint':'unparsed_endpoint'};
@@ -127,7 +133,7 @@ export async function geoAudit(rows,token,fetcher=fetch){
     totalAuditedConfigurations:rows.length,publicLiteralIPConfigurations:0,domainConfigurations:0,
     checkedUniqueIPs:0,checkedConfigurations:0,requestedUniqueIPs:0,lookupStatus:'not_needed',cloudflareRangesStatus:'not_needed',
     decisions:counts(),entryCountryByGeoIP:counts(),entryCountryByGeoIPNonCDN:counts(),
-    labelSignals:{configurationsWithBannedFlag:0,byCountry:counts(),ukraineNameMatches:0,unknownOrMultipleFlags:0,singleFlagMismatch:0},
+    labelSignals:{configurationsWithBannedFlag:0,byCountry:counts(),ukraineNameMatches:0,belarusNameMatches:0,kazakhstanNameMatches:0,unknownOrMultipleFlags:0,singleFlagMismatch:0},
     candidateByCountry:counts(),candidateByProtocol:counts(),candidateTotal:0,projectedDeliveredTotal:rows.length,candidates:[],allowedEntries:[],
     labelOnlySuspicionTotal:0,entryBannedButAmbiguousTotal:0,
     note:'Strict selection uses public literal entry IPs, GeoIP, ASN, known CDN ranges and label hints. Hidden hops, actual physical route and all CDN networks cannot be verified.'};
@@ -136,6 +142,8 @@ export async function geoAudit(rows,token,fetcher=fetch){
     const bannedFlags=r.flags.filter(c=>BANNED.has(c));
     if(bannedFlags.length){g.labelSignals.configurationsWithBannedFlag++;for(const c of bannedFlags)inc(g.labelSignals.byCountry,c);}
     if(r.ukraineLabel)g.labelSignals.ukraineNameMatches++;
+    if(r.belarusLabel)g.labelSignals.belarusNameMatches++;
+    if(r.kazakhstanLabel)g.labelSignals.kazakhstanNameMatches++;
     if(r.flags.length!==1)g.labelSignals.unknownOrMultipleFlags++;
     if(r.reason){inc(g.decisions,r.reason);if(r.reason==='domain_endpoint')g.domainConfigurations++;if(bannedLabels(r).length)g.labelOnlySuspicionTotal++;}
     else pending.push(r);
