@@ -1,79 +1,66 @@
 {
   "version": "magic-v3.2-strict",
-  "sourceLinks": 505,
+  "sourceLinks": 311,
   "sourceByProtocol": {
-    "ss": 63,
-    "vless": 374,
-    "hysteria2": 9,
-    "vmess": 59
+    "ss": 48,
+    "vless": 212,
+    "hysteria2": 2,
+    "vmess": 49
   },
   "excludedByReason": {
-    "shadowsocks_disabled": 63,
+    "shadowsocks_disabled": 48,
     "certificate_verification_disabled": 1
   },
   "excludedByProtocol": {
-    "ss": 63,
+    "ss": 48,
     "vmess": 1
   },
-  "deliveredTotal": 96,
+  "deliveredTotal": 54,
   "deliveredByProtocol": {
-    "vless": 66,
-    "vmess": 25,
-    "hysteria2": 5
+    "hysteria2": 1,
+    "vless": 38,
+    "vmess": 15
   },
   "deliveredByCountry": {
-    "SE": 7,
-    "DE": 18,
-    "FR": 5,
-    "NL": 36,
+    "NL": 18,
+    "DE": 11,
     "NO": 1,
-    "EE": 2,
-    "RO": 2,
-    "FI": 2,
-    "PL": 4,
-    "SG": 10,
-    "BG": 1,
-    "HK": 5,
-    "TR": 1,
-    "IT": 1,
-    "AT": 1
+    "PL": 3,
+    "GB": 2,
+    "SE": 3,
+    "FR": 2,
+    "FI": 1,
+    "EE": 1,
+    "CZ": 1,
+    "SG": 9,
+    "JP": 1,
+    "HK": 1
   },
-  "cleanedNames": 441,
+  "cleanedNames": 262,
   "unchangedNamesDueToIntegrity": 0,
   "connectionIntegrityFailures": 0,
   "geoFilter": true,
-  "excludedTotal": 409,
+  "excludedTotal": 257,
   "status": "ok",
-  "acceptedBeforeGeo": 441,
-  "securityExcludedTotal": 64,
-  "excludedByGeo": 345,
+  "acceptedBeforeGeo": 262,
+  "securityExcludedTotal": 49,
+  "excludedByGeo": 208,
   "deliveredByLabelCountry": {
-    "unknown": 19,
-    "SE": 4,
-    "DE": 7,
-    "GB": 3,
-    "FR": 3,
-    "LU": 1,
-    "JP": 1,
-    "NL": 11,
-    "BR": 4,
-    "PL": 3,
-    "TR": 2,
+    "unknown": 5,
+    "GB": 5,
     "NO": 1,
-    "RO": 2,
-    "CY": 1,
-    "BG": 3,
-    "IS": 1,
-    "HK": 9,
-    "LT": 1,
-    "CH": 5,
+    "HK": 6,
+    "DE": 5,
+    "SE": 3,
+    "FR": 2,
     "IL": 6,
+    "LT": 1,
+    "PL": 1,
+    "JP": 2,
+    "NL": 8,
     "SG": 4,
-    "AE": 1,
-    "EE": 1,
-    "IT": 1,
-    "IE": 1,
-    "AT": 1
+    "CH": 4,
+    "BR": 1
   },
   "countryBasis": "GeoIP of direct public entry IP (not physical route or exit country)",
   "cleanedNamesScope": "before geographic filter",
@@ -87,638 +74,99 @@
       "BY",
       "KZ"
     ],
-    "excludedByGeo": 345,
-    "totalAuditedConfigurations": 441,
-    "publicLiteralIPConfigurations": 348,
-    "domainConfigurations": 93,
-    "checkedUniqueIPs": 247,
-    "checkedConfigurations": 348,
-    "requestedUniqueIPs": 247,
+    "excludedByGeo": 208,
+    "totalAuditedConfigurations": 262,
+    "publicLiteralIPConfigurations": 210,
+    "domainConfigurations": 52,
+    "checkedUniqueIPs": 162,
+    "checkedConfigurations": 210,
+    "requestedUniqueIPs": 162,
     "lookupStatus": "ok",
     "cloudflareRangesStatus": "ok",
     "decisions": {
-      "domain_endpoint": 93,
-      "candidate": 88,
-      "cdn_or_relay_hint": 105,
-      "allowed_entry": 96,
-      "allowed_entry_banned_label": 25,
-      "asn_unknown": 1,
-      "cloudflare_range": 33
+      "domain_endpoint": 52,
+      "cdn_or_relay_hint": 69,
+      "candidate": 55,
+      "allowed_entry": 54,
+      "cloudflare_range": 21,
+      "allowed_entry_banned_label": 11
     },
     "entryCountryByGeoIP": {
-      "RU": 164,
-      "SE": 7,
-      "NL": 42,
-      "DE": 22,
-      "AT": 2,
-      "CH": 3,
-      "FR": 5,
-      "PL": 5,
+      "RU": 101,
+      "NL": 19,
+      "DE": 11,
       "NO": 1,
-      "EE": 6,
-      "RO": 3,
-      "CA": 9,
-      "US": 56,
-      "FI": 2,
-      "SG": 10,
-      "HK": 6,
-      "BG": 1,
-      "TR": 2,
-      "IT": 1,
-      "KR": 1
+      "PL": 3,
+      "GB": 2,
+      "SE": 3,
+      "FR": 2,
+      "FI": 1,
+      "US": 41,
+      "EE": 3,
+      "CZ": 1,
+      "CA": 6,
+      "CH": 4,
+      "SG": 9,
+      "JP": 1,
+      "HK": 2
     },
     "entryCountryByGeoIPNonCDN": {
-      "RU": 65,
-      "SE": 7,
-      "NL": 42,
-      "DE": 20,
-      "AT": 2,
-      "FR": 5,
+      "RU": 37,
+      "NL": 19,
+      "DE": 11,
       "NO": 1,
-      "EE": 6,
-      "RO": 3,
-      "CA": 9,
-      "US": 23,
-      "FI": 2,
-      "PL": 4,
-      "SG": 10,
-      "HK": 6,
-      "BG": 1,
-      "TR": 2,
-      "IT": 1
+      "PL": 3,
+      "GB": 2,
+      "SE": 3,
+      "FR": 2,
+      "FI": 1,
+      "US": 18,
+      "EE": 3,
+      "CZ": 1,
+      "CA": 6,
+      "CH": 1,
+      "SG": 9,
+      "JP": 1,
+      "HK": 2
     },
     "labelSignals": {
-      "configurationsWithBannedFlag": 139,
+      "configurationsWithBannedFlag": 60,
       "byCountry": {
-        "UA": 4,
-        "RU": 67,
-        "US": 64,
-        "BY": 1,
-        "KZ": 4
+        "RU": 17,
+        "UA": 2,
+        "US": 39,
+        "KZ": 3
       },
-      "ukraineNameMatches": 4,
-      "belarusNameMatches": 1,
-      "kazakhstanNameMatches": 3,
-      "unknownOrMultipleFlags": 137,
-      "singleFlagMismatch": 113
+      "ukraineNameMatches": 2,
+      "belarusNameMatches": 0,
+      "kazakhstanNameMatches": 2,
+      "unknownOrMultipleFlags": 97,
+      "singleFlagMismatch": 71
     },
     "candidateByCountry": {
-      "RU": 65,
-      "US": 23
+      "RU": 37,
+      "US": 18
     },
     "candidateByProtocol": {
-      "vless": 78,
-      "vmess": 9,
-      "hysteria2": 1
+      "vless": 43,
+      "hysteria2": 1,
+      "vmess": 11
     },
-    "candidateTotal": 88,
-    "projectedDeliveredTotal": 96,
+    "candidateTotal": 55,
+    "projectedDeliveredTotal": 54,
     "candidates": [
       {
-        "number": 1,
+        "number": 5,
         "protocol": "vless",
-        "flagCountries": [],
+        "flagCountries": [
+          "RU"
+        ],
         "ipCountry": "RU",
-        "asn": "AS213220",
-        "flagAgrees": false
+        "asn": "AS50340",
+        "flagAgrees": true
       },
       {
         "number": 6,
-        "protocol": "vless",
-        "flagCountries": [
-          "UA"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS208677",
-        "flagAgrees": false
-      },
-      {
-        "number": 7,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS213220",
-        "flagAgrees": true
-      },
-      {
-        "number": 8,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS208677",
-        "flagAgrees": true
-      },
-      {
-        "number": 11,
-        "protocol": "vless",
-        "flagCountries": [
-          "NL"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": false
-      },
-      {
-        "number": 12,
-        "protocol": "vless",
-        "flagCountries": [
-          "NL"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS48282",
-        "flagAgrees": false
-      },
-      {
-        "number": 33,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS208677",
-        "flagAgrees": true
-      },
-      {
-        "number": 42,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS47764",
-        "flagAgrees": true
-      },
-      {
-        "number": 46,
-        "protocol": "vless",
-        "flagCountries": [
-          "SE"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": false
-      },
-      {
-        "number": 60,
-        "protocol": "vless",
-        "flagCountries": [
-          "BE"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS208677",
-        "flagAgrees": false
-      },
-      {
-        "number": 63,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS50340",
-        "flagAgrees": true
-      },
-      {
-        "number": 71,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS50867",
-        "flagAgrees": true
-      },
-      {
-        "number": 73,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": false
-      },
-      {
-        "number": 84,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU",
-          "NL"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS48282",
-        "flagAgrees": true
-      },
-      {
-        "number": 85,
-        "protocol": "vless",
-        "flagCountries": [
-          "HU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS208677",
-        "flagAgrees": false
-      },
-      {
-        "number": 96,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU",
-          "NL"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS48282",
-        "flagAgrees": true
-      },
-      {
-        "number": 97,
-        "protocol": "vless",
-        "flagCountries": [],
-        "ipCountry": "RU",
-        "asn": "AS9123",
-        "flagAgrees": false
-      },
-      {
-        "number": 98,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS50340",
-        "flagAgrees": true
-      },
-      {
-        "number": 99,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU",
-          "SE"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS49505",
-        "flagAgrees": true
-      },
-      {
-        "number": 106,
-        "protocol": "vless",
-        "flagCountries": [
-          "SE"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS49505",
-        "flagAgrees": false
-      },
-      {
-        "number": 114,
-        "protocol": "vless",
-        "flagCountries": [],
-        "ipCountry": "RU",
-        "asn": "AS213220",
-        "flagAgrees": false
-      },
-      {
-        "number": 126,
-        "protocol": "vmess",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS30088",
-        "flagAgrees": true
-      },
-      {
-        "number": 128,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS43362",
-        "flagAgrees": false
-      },
-      {
-        "number": 130,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU",
-          "SE"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS49505",
-        "flagAgrees": true
-      },
-      {
-        "number": 134,
-        "protocol": "vless",
-        "flagCountries": [],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": false
-      },
-      {
-        "number": 135,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS208677",
-        "flagAgrees": true
-      },
-      {
-        "number": 141,
-        "protocol": "vless",
-        "flagCountries": [
-          "NL"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS9123",
-        "flagAgrees": false
-      },
-      {
-        "number": 146,
-        "protocol": "vmess",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS63023",
-        "flagAgrees": true
-      },
-      {
-        "number": 153,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS40021",
-        "flagAgrees": true
-      },
-      {
-        "number": 164,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS48282",
-        "flagAgrees": true
-      },
-      {
-        "number": 169,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU",
-          "SE"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS49505",
-        "flagAgrees": true
-      },
-      {
-        "number": 170,
-        "protocol": "vmess",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS63023",
-        "flagAgrees": true
-      },
-      {
-        "number": 175,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS16276",
-        "flagAgrees": true
-      },
-      {
-        "number": 178,
-        "protocol": "vmess",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS63023",
-        "flagAgrees": true
-      },
-      {
-        "number": 183,
-        "protocol": "hysteria2",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS9123",
-        "flagAgrees": true
-      },
-      {
-        "number": 184,
-        "protocol": "vless",
-        "flagCountries": [
-          "FR"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS9123",
-        "flagAgrees": false
-      },
-      {
-        "number": 186,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS47764",
-        "flagAgrees": true
-      },
-      {
-        "number": 187,
-        "protocol": "vless",
-        "flagCountries": [
-          "NL"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS47764",
-        "flagAgrees": false
-      },
-      {
-        "number": 188,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS174",
-        "flagAgrees": true
-      },
-      {
-        "number": 190,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS18978",
-        "flagAgrees": true
-      },
-      {
-        "number": 192,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS48282",
-        "flagAgrees": true
-      },
-      {
-        "number": 195,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS212238",
-        "flagAgrees": true
-      },
-      {
-        "number": 196,
-        "protocol": "vless",
-        "flagCountries": [
-          "NL"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS48282",
-        "flagAgrees": false
-      },
-      {
-        "number": 204,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS40021",
-        "flagAgrees": true
-      },
-      {
-        "number": 217,
-        "protocol": "vmess",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS30088",
-        "flagAgrees": true
-      },
-      {
-        "number": 219,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS48282",
-        "flagAgrees": true
-      },
-      {
-        "number": 228,
-        "protocol": "vmess",
-        "flagCountries": [],
-        "ipCountry": "US",
-        "asn": "AS30088",
-        "flagAgrees": false
-      },
-      {
-        "number": 230,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": true
-      },
-      {
-        "number": 233,
-        "protocol": "vmess",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS30088",
-        "flagAgrees": true
-      },
-      {
-        "number": 238,
-        "protocol": "vless",
-        "flagCountries": [
-          "JP"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": false
-      },
-      {
-        "number": 247,
-        "protocol": "vless",
-        "flagCountries": [
-          "AM"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS48282",
-        "flagAgrees": false
-      },
-      {
-        "number": 251,
-        "protocol": "vless",
-        "flagCountries": [
-          "QA"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS50867",
-        "flagAgrees": false
-      },
-      {
-        "number": 253,
-        "protocol": "vless",
-        "flagCountries": [],
-        "ipCountry": "US",
-        "asn": "AS212238",
-        "flagAgrees": false
-      },
-      {
-        "number": 255,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS50867",
-        "flagAgrees": false
-      },
-      {
-        "number": 264,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS213915",
-        "flagAgrees": true
-      },
-      {
-        "number": 266,
         "protocol": "vless",
         "flagCountries": [
           "IN"
@@ -728,7 +176,186 @@
         "flagAgrees": false
       },
       {
-        "number": 268,
+        "number": 11,
+        "protocol": "vless",
+        "flagCountries": [
+          "NL"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS48282",
+        "flagAgrees": false
+      },
+      {
+        "number": 16,
+        "protocol": "vless",
+        "flagCountries": [
+          "RU"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS208677",
+        "flagAgrees": true
+      },
+      {
+        "number": 20,
+        "protocol": "vless",
+        "flagCountries": [
+          "UN"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS47764",
+        "flagAgrees": false
+      },
+      {
+        "number": 22,
+        "protocol": "vless",
+        "flagCountries": [
+          "MA"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS48282",
+        "flagAgrees": false
+      },
+      {
+        "number": 25,
+        "protocol": "vless",
+        "flagCountries": [
+          "UA"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS208677",
+        "flagAgrees": false
+      },
+      {
+        "number": 31,
+        "protocol": "vless",
+        "flagCountries": [
+          "RU"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS29182",
+        "flagAgrees": true
+      },
+      {
+        "number": 37,
+        "protocol": "vless",
+        "flagCountries": [
+          "NL"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS29182",
+        "flagAgrees": false
+      },
+      {
+        "number": 47,
+        "protocol": "vless",
+        "flagCountries": [
+          "ES"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS48282",
+        "flagAgrees": false
+      },
+      {
+        "number": 48,
+        "protocol": "hysteria2",
+        "flagCountries": [
+          "UA"
+        ],
+        "ipCountry": "US",
+        "asn": "AS55285",
+        "flagAgrees": false
+      },
+      {
+        "number": 76,
+        "protocol": "vmess",
+        "flagCountries": [
+          "US"
+        ],
+        "ipCountry": "US",
+        "asn": "AS30088",
+        "flagAgrees": true
+      },
+      {
+        "number": 77,
+        "protocol": "vmess",
+        "flagCountries": [
+          "US"
+        ],
+        "ipCountry": "US",
+        "asn": "AS30088",
+        "flagAgrees": true
+      },
+      {
+        "number": 80,
+        "protocol": "vmess",
+        "flagCountries": [
+          "US"
+        ],
+        "ipCountry": "US",
+        "asn": "AS30088",
+        "flagAgrees": true
+      },
+      {
+        "number": 82,
+        "protocol": "vmess",
+        "flagCountries": [
+          "US",
+          "AT"
+        ],
+        "ipCountry": "US",
+        "asn": "AS30088",
+        "flagAgrees": true
+      },
+      {
+        "number": 89,
+        "protocol": "vless",
+        "flagCountries": [
+          "AL"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS49505",
+        "flagAgrees": false
+      },
+      {
+        "number": 90,
+        "protocol": "vless",
+        "flagCountries": [],
+        "ipCountry": "US",
+        "asn": "AS63023",
+        "flagAgrees": false
+      },
+      {
+        "number": 92,
+        "protocol": "vmess",
+        "flagCountries": [
+          "US"
+        ],
+        "ipCountry": "US",
+        "asn": "AS63023",
+        "flagAgrees": true
+      },
+      {
+        "number": 96,
+        "protocol": "vmess",
+        "flagCountries": [
+          "US"
+        ],
+        "ipCountry": "US",
+        "asn": "AS63023",
+        "flagAgrees": true
+      },
+      {
+        "number": 97,
+        "protocol": "vmess",
+        "flagCountries": [
+          "US"
+        ],
+        "ipCountry": "US",
+        "asn": "AS63023",
+        "flagAgrees": true
+      },
+      {
+        "number": 99,
         "protocol": "vless",
         "flagCountries": [
           "US"
@@ -738,17 +365,111 @@
         "flagAgrees": true
       },
       {
-        "number": 294,
+        "number": 100,
         "protocol": "vless",
-        "flagCountries": [
-          "NO"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS208677",
+        "flagCountries": [],
+        "ipCountry": "US",
+        "asn": "AS63023",
         "flagAgrees": false
       },
       {
-        "number": 295,
+        "number": 102,
+        "protocol": "vmess",
+        "flagCountries": [
+          "US"
+        ],
+        "ipCountry": "US",
+        "asn": "AS63023",
+        "flagAgrees": true
+      },
+      {
+        "number": 103,
+        "protocol": "vmess",
+        "flagCountries": [
+          "US"
+        ],
+        "ipCountry": "US",
+        "asn": "AS63023",
+        "flagAgrees": true
+      },
+      {
+        "number": 110,
+        "protocol": "vless",
+        "flagCountries": [
+          "BR"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS48282",
+        "flagAgrees": false
+      },
+      {
+        "number": 117,
+        "protocol": "vless",
+        "flagCountries": [
+          "SE"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS49505",
+        "flagAgrees": false
+      },
+      {
+        "number": 127,
+        "protocol": "vless",
+        "flagCountries": [],
+        "ipCountry": "RU",
+        "asn": "AS213220",
+        "flagAgrees": false
+      },
+      {
+        "number": 129,
+        "protocol": "vless",
+        "flagCountries": [
+          "JP"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS29182",
+        "flagAgrees": false
+      },
+      {
+        "number": 131,
+        "protocol": "vless",
+        "flagCountries": [
+          "GE"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS48282",
+        "flagAgrees": false
+      },
+      {
+        "number": 133,
+        "protocol": "vless",
+        "flagCountries": [
+          "RU"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS50340",
+        "flagAgrees": true
+      },
+      {
+        "number": 135,
+        "protocol": "vless",
+        "flagCountries": [],
+        "ipCountry": "RU",
+        "asn": "AS213220",
+        "flagAgrees": false
+      },
+      {
+        "number": 137,
+        "protocol": "vless",
+        "flagCountries": [
+          "DE"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS29182",
+        "flagAgrees": false
+      },
+      {
+        "number": 138,
         "protocol": "vless",
         "flagCountries": [
           "US"
@@ -758,7 +479,55 @@
         "flagAgrees": false
       },
       {
-        "number": 302,
+        "number": 141,
+        "protocol": "vless",
+        "flagCountries": [],
+        "ipCountry": "US",
+        "asn": "AS212238",
+        "flagAgrees": false
+      },
+      {
+        "number": 142,
+        "protocol": "vless",
+        "flagCountries": [
+          "NO"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS208677",
+        "flagAgrees": false
+      },
+      {
+        "number": 154,
+        "protocol": "vless",
+        "flagCountries": [
+          "DE"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS29182",
+        "flagAgrees": false
+      },
+      {
+        "number": 155,
+        "protocol": "vless",
+        "flagCountries": [
+          "JP"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS29182",
+        "flagAgrees": false
+      },
+      {
+        "number": 158,
+        "protocol": "vless",
+        "flagCountries": [
+          "BA"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS29182",
+        "flagAgrees": false
+      },
+      {
+        "number": 169,
         "protocol": "vmess",
         "flagCountries": [
           "US"
@@ -768,58 +537,77 @@
         "flagAgrees": true
       },
       {
-        "number": 305,
+        "number": 185,
         "protocol": "vless",
         "flagCountries": [
-          "BY"
+          "US"
         ],
         "ipCountry": "RU",
-        "asn": "AS9123",
+        "asn": "AS50867",
         "flagAgrees": false
       },
       {
-        "number": 317,
+        "number": 187,
         "protocol": "vless",
         "flagCountries": [
-          "EU"
+          "LY"
         ],
         "ipCountry": "RU",
-        "asn": "AS47764",
+        "asn": "AS59504",
         "flagAgrees": false
       },
       {
-        "number": 318,
+        "number": 192,
         "protocol": "vless",
         "flagCountries": [
-          "RU",
-          "NL"
+          "US"
         ],
-        "ipCountry": "RU",
-        "asn": "AS48282",
+        "ipCountry": "US",
+        "asn": "AS36352",
         "flagAgrees": true
       },
       {
-        "number": 322,
+        "number": 199,
+        "protocol": "vmess",
+        "flagCountries": [
+          "US"
+        ],
+        "ipCountry": "US",
+        "asn": "AS63023",
+        "flagAgrees": true
+      },
+      {
+        "number": 202,
         "protocol": "vless",
         "flagCountries": [
-          "BA"
+          "JP"
         ],
         "ipCountry": "RU",
         "asn": "AS29182",
         "flagAgrees": false
       },
       {
-        "number": 325,
+        "number": 203,
+        "protocol": "vless",
+        "flagCountries": [
+          "DK"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS207957",
+        "flagAgrees": false
+      },
+      {
+        "number": 219,
         "protocol": "vless",
         "flagCountries": [
           "US"
         ],
-        "ipCountry": "US",
-        "asn": "AS209604",
-        "flagAgrees": true
+        "ipCountry": "RU",
+        "asn": "AS29182",
+        "flagAgrees": false
       },
       {
-        "number": 330,
+        "number": 224,
         "protocol": "vless",
         "flagCountries": [
           "RU"
@@ -829,136 +617,55 @@
         "flagAgrees": true
       },
       {
-        "number": 333,
+        "number": 225,
         "protocol": "vless",
         "flagCountries": [
-          "BA"
+          "KR"
         ],
         "ipCountry": "RU",
-        "asn": "AS29182",
+        "asn": "AS208677",
         "flagAgrees": false
       },
       {
-        "number": 335,
-        "protocol": "vless",
-        "flagCountries": [
-          "AU"
-        ],
-        "ipCountry": "US",
-        "asn": "AS35916",
-        "flagAgrees": false
-      },
-      {
-        "number": 339,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS136258",
-        "flagAgrees": true
-      },
-      {
-        "number": 345,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS36352",
-        "flagAgrees": true
-      },
-      {
-        "number": 346,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS36352",
-        "flagAgrees": true
-      },
-      {
-        "number": 351,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": true
-      },
-      {
-        "number": 352,
-        "protocol": "vmess",
-        "flagCountries": [
-          "US",
-          "DE"
-        ],
-        "ipCountry": "US",
-        "asn": "AS152672",
-        "flagAgrees": true
-      },
-      {
-        "number": 369,
-        "protocol": "vless",
-        "flagCountries": [
-          "DE"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": false
-      },
-      {
-        "number": 373,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "US",
-        "asn": "AS16276",
-        "flagAgrees": true
-      },
-      {
-        "number": 377,
+        "number": 228,
         "protocol": "vless",
         "flagCountries": [],
         "ipCountry": "RU",
-        "asn": "AS49505",
+        "asn": "AS213220",
         "flagAgrees": false
       },
       {
-        "number": 397,
+        "number": 229,
         "protocol": "vless",
         "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS50340",
-        "flagAgrees": true
-      },
-      {
-        "number": 402,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
+          "GE"
         ],
         "ipCountry": "RU",
         "asn": "AS48282",
-        "flagAgrees": true
-      },
-      {
-        "number": 403,
-        "protocol": "vless",
-        "flagCountries": [
-          "DE"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
         "flagAgrees": false
       },
       {
-        "number": 410,
+        "number": 243,
+        "protocol": "vless",
+        "flagCountries": [
+          "RU"
+        ],
+        "ipCountry": "RU",
+        "asn": "AS208677",
+        "flagAgrees": true
+      },
+      {
+        "number": 244,
+        "protocol": "vless",
+        "flagCountries": [
+          "US"
+        ],
+        "ipCountry": "US",
+        "asn": "AS212238",
+        "flagAgrees": true
+      },
+      {
+        "number": 245,
         "protocol": "vless",
         "flagCountries": [
           "US"
@@ -968,573 +675,301 @@
         "flagAgrees": false
       },
       {
-        "number": 416,
+        "number": 248,
+        "protocol": "vless",
+        "flagCountries": [],
+        "ipCountry": "RU",
+        "asn": "AS213220",
+        "flagAgrees": false
+      },
+      {
+        "number": 260,
         "protocol": "vless",
         "flagCountries": [
-          "RU"
+          "VN"
         ],
         "ipCountry": "RU",
         "asn": "AS48282",
-        "flagAgrees": true
-      },
-      {
-        "number": 417,
-        "protocol": "vless",
-        "flagCountries": [
-          "EU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS50340",
-        "flagAgrees": false
-      },
-      {
-        "number": 418,
-        "protocol": "vless",
-        "flagCountries": [
-          "US"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": false
-      },
-      {
-        "number": 426,
-        "protocol": "vless",
-        "flagCountries": [
-          "LT"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": false
-      },
-      {
-        "number": 429,
-        "protocol": "vless",
-        "flagCountries": [
-          "DE"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": false
-      },
-      {
-        "number": 431,
-        "protocol": "vless",
-        "flagCountries": [
-          "EU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS50340",
-        "flagAgrees": false
-      },
-      {
-        "number": 432,
-        "protocol": "vless",
-        "flagCountries": [
-          "RU"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
-        "flagAgrees": true
-      },
-      {
-        "number": 439,
-        "protocol": "vless",
-        "flagCountries": [
-          "NL"
-        ],
-        "ipCountry": "RU",
-        "asn": "AS29182",
         "flagAgrees": false
       }
     ],
     "allowedEntries": [
       {
-        "number": 4,
-        "protocol": "vless",
-        "ipCountry": "SE"
+        "number": 7,
+        "protocol": "hysteria2",
+        "ipCountry": "NL"
       },
       {
-        "number": 10,
-        "protocol": "vmess",
-        "ipCountry": "SE"
-      },
-      {
-        "number": 17,
+        "number": 12,
         "protocol": "vless",
         "ipCountry": "DE"
       },
       {
-        "number": 21,
-        "protocol": "vmess",
-        "ipCountry": "SE"
+        "number": 15,
+        "protocol": "vless",
+        "ipCountry": "NL"
       },
       {
-        "number": 22,
+        "number": 17,
+        "protocol": "vless",
+        "ipCountry": "NO"
+      },
+      {
+        "number": 18,
+        "protocol": "vless",
+        "ipCountry": "PL"
+      },
+      {
+        "number": 19,
+        "protocol": "vless",
+        "ipCountry": "DE"
+      },
+      {
+        "number": 24,
+        "protocol": "vmess",
+        "ipCountry": "GB"
+      },
+      {
+        "number": 26,
         "protocol": "vmess",
         "ipCountry": "DE"
       },
       {
         "number": 29,
-        "protocol": "vmess",
-        "ipCountry": "DE"
+        "protocol": "vless",
+        "ipCountry": "SE"
       },
       {
-        "number": 32,
+        "number": 33,
         "protocol": "vmess",
         "ipCountry": "FR"
       },
       {
         "number": 34,
         "protocol": "vless",
-        "ipCountry": "NL"
+        "ipCountry": "FI"
       },
       {
         "number": 36,
-        "protocol": "hysteria2",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 41,
-        "protocol": "hysteria2",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 43,
-        "protocol": "vless",
+        "protocol": "vmess",
         "ipCountry": "DE"
       },
       {
-        "number": 44,
-        "protocol": "vless",
-        "ipCountry": "SE"
-      },
-      {
-        "number": 47,
+        "number": 38,
         "protocol": "vmess",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 50,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 51,
-        "protocol": "hysteria2",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 53,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 56,
-        "protocol": "vmess",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 66,
-        "protocol": "vless",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 67,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 68,
-        "protocol": "vless",
         "ipCountry": "FR"
       },
       {
-        "number": 69,
-        "protocol": "vmess",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 72,
-        "protocol": "vless",
-        "ipCountry": "NO"
-      },
-      {
-        "number": 74,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 81,
+        "number": 39,
         "protocol": "vless",
         "ipCountry": "DE"
       },
       {
-        "number": 88,
-        "protocol": "vmess",
+        "number": 40,
+        "protocol": "vless",
         "ipCountry": "DE"
       },
       {
-        "number": 89,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 92,
+        "number": 51,
         "protocol": "vless",
         "ipCountry": "EE"
       },
       {
-        "number": 93,
-        "protocol": "vmess",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 95,
+        "number": 59,
         "protocol": "vless",
-        "ipCountry": "RO"
-      },
-      {
-        "number": 109,
-        "protocol": "hysteria2",
         "ipCountry": "NL"
       },
       {
-        "number": 129,
-        "protocol": "vless",
-        "ipCountry": "FI"
-      },
-      {
-        "number": 132,
-        "protocol": "vless",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 136,
-        "protocol": "vless",
-        "ipCountry": "FI"
-      },
-      {
-        "number": 137,
-        "protocol": "vless",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 138,
+        "number": 69,
         "protocol": "vless",
         "ipCountry": "PL"
       },
       {
-        "number": 142,
+        "number": 72,
+        "protocol": "vless",
+        "ipCountry": "CZ"
+      },
+      {
+        "number": 114,
         "protocol": "vless",
         "ipCountry": "NL"
       },
       {
-        "number": 147,
-        "protocol": "vmess",
-        "ipCountry": "FR"
+        "number": 116,
+        "protocol": "vless",
+        "ipCountry": "NL"
       },
       {
-        "number": 156,
+        "number": 119,
+        "protocol": "vmess",
+        "ipCountry": "GB"
+      },
+      {
+        "number": 120,
+        "protocol": "vless",
+        "ipCountry": "NL"
+      },
+      {
+        "number": 124,
+        "protocol": "vless",
+        "ipCountry": "SG"
+      },
+      {
+        "number": 128,
+        "protocol": "vless",
+        "ipCountry": "NL"
+      },
+      {
+        "number": 139,
+        "protocol": "vmess",
+        "ipCountry": "SG"
+      },
+      {
+        "number": 140,
+        "protocol": "vless",
+        "ipCountry": "DE"
+      },
+      {
+        "number": 143,
+        "protocol": "vmess",
+        "ipCountry": "SG"
+      },
+      {
+        "number": 144,
+        "protocol": "vmess",
+        "ipCountry": "SG"
+      },
+      {
+        "number": 145,
+        "protocol": "vmess",
+        "ipCountry": "SG"
+      },
+      {
+        "number": 151,
+        "protocol": "vmess",
+        "ipCountry": "SG"
+      },
+      {
+        "number": 153,
+        "protocol": "vless",
+        "ipCountry": "JP"
+      },
+      {
+        "number": 161,
+        "protocol": "vmess",
+        "ipCountry": "SG"
+      },
+      {
+        "number": 174,
+        "protocol": "vless",
+        "ipCountry": "DE"
+      },
+      {
+        "number": 180,
+        "protocol": "vless",
+        "ipCountry": "NL"
+      },
+      {
+        "number": 182,
+        "protocol": "vless",
+        "ipCountry": "DE"
+      },
+      {
+        "number": 183,
+        "protocol": "vless",
+        "ipCountry": "DE"
+      },
+      {
+        "number": 186,
+        "protocol": "vless",
+        "ipCountry": "NL"
+      },
+      {
+        "number": 188,
+        "protocol": "vless",
+        "ipCountry": "DE"
+      },
+      {
+        "number": 195,
+        "protocol": "vless",
+        "ipCountry": "NL"
+      },
+      {
+        "number": 206,
+        "protocol": "vless",
+        "ipCountry": "NL"
+      },
+      {
+        "number": 207,
+        "protocol": "vless",
+        "ipCountry": "NL"
+      },
+      {
+        "number": 208,
+        "protocol": "vmess",
+        "ipCountry": "SG"
+      },
+      {
+        "number": 209,
+        "protocol": "vless",
+        "ipCountry": "NL"
+      },
+      {
+        "number": 212,
+        "protocol": "vless",
+        "ipCountry": "NL"
+      },
+      {
+        "number": 215,
         "protocol": "vless",
         "ipCountry": "PL"
       },
       {
-        "number": 158,
-        "protocol": "vless",
-        "ipCountry": "PL"
-      },
-      {
-        "number": 159,
-        "protocol": "vless",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 163,
-        "protocol": "vless",
-        "ipCountry": "RO"
-      },
-      {
-        "number": 176,
-        "protocol": "vless",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 198,
-        "protocol": "vmess",
-        "ipCountry": "SG"
-      },
-      {
-        "number": 200,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 202,
-        "protocol": "vmess",
-        "ipCountry": "SG"
-      },
-      {
-        "number": 203,
-        "protocol": "vmess",
-        "ipCountry": "SG"
-      },
-      {
-        "number": 205,
-        "protocol": "vless",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 218,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 220,
+        "number": 217,
         "protocol": "vless",
         "ipCountry": "NL"
       },
       {
         "number": 222,
+        "protocol": "vless",
+        "ipCountry": "NL"
+      },
+      {
+        "number": 232,
         "protocol": "vmess",
         "ipCountry": "SG"
-      },
-      {
-        "number": 225,
-        "protocol": "vless",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 231,
-        "protocol": "vless",
-        "ipCountry": "BG"
       },
       {
         "number": 234,
         "protocol": "vless",
-        "ipCountry": "NL"
+        "ipCountry": "SE"
       },
       {
-        "number": 236,
+        "number": 235,
         "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 241,
-        "protocol": "vless",
-        "ipCountry": "FR"
-      },
-      {
-        "number": 242,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 244,
-        "protocol": "vless",
-        "ipCountry": "PL"
+        "ipCountry": "SE"
       },
       {
         "number": 246,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 254,
-        "protocol": "hysteria2",
-        "ipCountry": "SE"
-      },
-      {
-        "number": 271,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 273,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 298,
-        "protocol": "vless",
-        "ipCountry": "HK"
-      },
-      {
-        "number": 299,
-        "protocol": "vless",
-        "ipCountry": "TR"
-      },
-      {
-        "number": 300,
-        "protocol": "vmess",
-        "ipCountry": "SG"
-      },
-      {
-        "number": 304,
         "protocol": "vmess",
         "ipCountry": "HK"
       },
       {
-        "number": 306,
-        "protocol": "vless",
-        "ipCountry": "FR"
-      },
-      {
-        "number": 309,
-        "protocol": "vmess",
-        "ipCountry": "HK"
-      },
-      {
-        "number": 313,
+        "number": 258,
         "protocol": "vless",
         "ipCountry": "NL"
       },
       {
-        "number": 315,
-        "protocol": "vless",
-        "ipCountry": "SG"
-      },
-      {
-        "number": 320,
-        "protocol": "vless",
-        "ipCountry": "SE"
-      },
-      {
-        "number": 324,
-        "protocol": "vless",
-        "ipCountry": "EE"
-      },
-      {
-        "number": 327,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 331,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 332,
-        "protocol": "vless",
-        "ipCountry": "SE"
-      },
-      {
-        "number": 334,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 340,
-        "protocol": "vmess",
-        "ipCountry": "SG"
-      },
-      {
-        "number": 353,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 354,
-        "protocol": "vmess",
-        "ipCountry": "HK"
-      },
-      {
-        "number": 362,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 368,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 370,
-        "protocol": "vless",
-        "ipCountry": "IT"
-      },
-      {
-        "number": 378,
-        "protocol": "vmess",
-        "ipCountry": "HK"
-      },
-      {
-        "number": 379,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 380,
-        "protocol": "vless",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 385,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 387,
-        "protocol": "vmess",
-        "ipCountry": "SG"
-      },
-      {
-        "number": 390,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 395,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 413,
-        "protocol": "vless",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 419,
-        "protocol": "vmess",
-        "ipCountry": "SG"
-      },
-      {
-        "number": 423,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 427,
-        "protocol": "vless",
-        "ipCountry": "DE"
-      },
-      {
-        "number": 428,
-        "protocol": "vless",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 433,
-        "protocol": "vmess",
-        "ipCountry": "SG"
-      },
-      {
-        "number": 435,
-        "protocol": "vmess",
-        "ipCountry": "AT"
-      },
-      {
-        "number": 441,
+        "number": 259,
         "protocol": "vless",
         "ipCountry": "NL"
       }
     ],
-    "labelOnlySuspicionTotal": 84,
-    "entryBannedButAmbiguousTotal": 132,
+    "labelOnlySuspicionTotal": 34,
+    "entryBannedButAmbiguousTotal": 87,
     "note": "Strict selection uses public literal entry IPs, GeoIP, ASN, known CDN ranges and label hints. Hidden hops, actual physical route and all CDN networks cannot be verified.",
     "tokenProbeStatus": "ok"
   },
-  "sourceFingerprint": "e6fb35432c62c2ea74b58618cb1b759481e74e8769d66b7f0468c9dc627095a2",
+  "sourceFingerprint": "d0a2118e9edadc1111c971a7ddf89693b5251900f388ae9e46b9347cd7cf352e",
   "publisher": "github-actions"
 }
