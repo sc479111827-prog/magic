@@ -1,35 +1,33 @@
 {
   "version": "magic-v3.2-strict",
-  "sourceLinks": 11,
+  "sourceLinks": 10,
   "sourceByProtocol": {
-    "hysteria2": 11
+    "hysteria2": 10
   },
   "excludedByReason": {},
   "excludedByProtocol": {},
-  "deliveredTotal": 9,
+  "deliveredTotal": 7,
   "deliveredByProtocol": {
-    "hysteria2": 9
+    "hysteria2": 7
   },
   "deliveredByCountry": {
-    "NL": 6,
-    "SE": 2,
-    "AT": 1
+    "NL": 5,
+    "SE": 2
   },
-  "cleanedNames": 11,
+  "cleanedNames": 10,
   "unchangedNamesDueToIntegrity": 0,
   "connectionIntegrityFailures": 0,
   "geoFilter": true,
-  "excludedTotal": 2,
+  "excludedTotal": 3,
   "status": "ok",
-  "acceptedBeforeGeo": 11,
+  "acceptedBeforeGeo": 10,
   "securityExcludedTotal": 0,
-  "excludedByGeo": 2,
+  "excludedByGeo": 3,
   "deliveredByLabelCountry": {
-    "CY": 1,
-    "unknown": 4,
+    "unknown": 3,
     "NL": 1,
     "SE": 1,
-    "AT": 1,
+    "CY": 1,
     "GR": 1
   },
   "countryBasis": "GeoIP of direct public entry IP (not physical route or exit country)",
@@ -44,28 +42,26 @@
       "BY",
       "KZ"
     ],
-    "excludedByGeo": 2,
-    "totalAuditedConfigurations": 11,
-    "publicLiteralIPConfigurations": 9,
-    "domainConfigurations": 2,
-    "checkedUniqueIPs": 6,
-    "checkedConfigurations": 9,
-    "requestedUniqueIPs": 6,
+    "excludedByGeo": 3,
+    "totalAuditedConfigurations": 10,
+    "publicLiteralIPConfigurations": 7,
+    "domainConfigurations": 3,
+    "checkedUniqueIPs": 4,
+    "checkedConfigurations": 7,
+    "requestedUniqueIPs": 4,
     "lookupStatus": "ok",
     "cloudflareRangesStatus": "ok",
     "decisions": {
-      "domain_endpoint": 2,
-      "allowed_entry": 9
+      "domain_endpoint": 3,
+      "allowed_entry": 7
     },
     "entryCountryByGeoIP": {
-      "NL": 6,
-      "SE": 2,
-      "AT": 1
+      "NL": 5,
+      "SE": 2
     },
     "entryCountryByGeoIPNonCDN": {
-      "NL": 6,
-      "SE": 2,
-      "AT": 1
+      "NL": 5,
+      "SE": 2
     },
     "labelSignals": {
       "configurationsWithBannedFlag": 1,
@@ -75,17 +71,17 @@
       "ukraineNameMatches": 0,
       "belarusNameMatches": 0,
       "kazakhstanNameMatches": 0,
-      "unknownOrMultipleFlags": 5,
+      "unknownOrMultipleFlags": 4,
       "singleFlagMismatch": 2
     },
     "candidateByCountry": {},
     "candidateByProtocol": {},
     "candidateTotal": 0,
-    "projectedDeliveredTotal": 9,
+    "projectedDeliveredTotal": 7,
     "candidates": [],
     "allowedEntries": [
       {
-        "number": 1,
+        "number": 2,
         "protocol": "hysteria2",
         "ipCountry": "NL"
       },
@@ -97,7 +93,7 @@
       {
         "number": 4,
         "protocol": "hysteria2",
-        "ipCountry": "NL"
+        "ipCountry": "SE"
       },
       {
         "number": 5,
@@ -107,25 +103,15 @@
       {
         "number": 6,
         "protocol": "hysteria2",
-        "ipCountry": "SE"
+        "ipCountry": "NL"
       },
       {
         "number": 7,
         "protocol": "hysteria2",
-        "ipCountry": "NL"
-      },
-      {
-        "number": 8,
-        "protocol": "hysteria2",
-        "ipCountry": "AT"
-      },
-      {
-        "number": 10,
-        "protocol": "hysteria2",
         "ipCountry": "SE"
       },
       {
-        "number": 11,
+        "number": 9,
         "protocol": "hysteria2",
         "ipCountry": "NL"
       }
@@ -135,6 +121,6 @@
     "note": "Strict selection uses public literal entry IPs, GeoIP, ASN, known CDN ranges and label hints. Hidden hops, actual physical route and all CDN networks cannot be verified.",
     "tokenProbeStatus": "ok"
   },
-  "sourceFingerprint": "cf4c55b9e5901bc8172d9a07773fe83599c265f3a15a43e808b60f7ff663cb11",
+  "sourceFingerprint": "411eff2b9532e16eb08497731061cd409822ef5416c81bceb43d33220f8b0de4",
   "publisher": "github-actions"
 }
