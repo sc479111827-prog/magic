@@ -1,5 +1,5 @@
 {
-  "version": "magic-v4.0-strict",
+  "version": "magic-v4.1-strict",
   "sourceLinks": 1698,
   "sourceByProtocol": {
     "ss": 524,
@@ -12,43 +12,61 @@
     "shadowsocks_disabled": 524,
     "vless_disabled": 1010,
     "vmess_without_tls": 19,
-    "vmess_weak_or_unknown_cipher": 118,
+    "vmess_weak_or_unknown_cipher": 30,
     "vmess_legacy_or_ambiguous_auth": 3,
     "certificate_verification_disabled": 11
   },
   "excludedByProtocol": {
     "ss": 524,
     "vless": 1010,
-    "vmess": 151
+    "vmess": 63
   },
-  "deliveredTotal": 12,
+  "deliveredTotal": 81,
   "deliveredByProtocol": {
     "hysteria2": 11,
+    "vmess": 69,
     "trojan": 1
   },
   "deliveredByCountry": {
-    "NL": 8,
-    "HK": 1,
-    "US": 1,
-    "SE": 1,
-    "PL": 1
+    "NL": 11,
+    "IT": 1,
+    "FI": 1,
+    "DE": 4,
+    "ES": 1,
+    "SE": 3,
+    "US": 33,
+    "BR": 2,
+    "SG": 7,
+    "HK": 2,
+    "FR": 11,
+    "GB": 1,
+    "BE": 2,
+    "PL": 1,
+    "CO": 1
   },
-  "cleanedNames": 13,
+  "cleanedNames": 101,
   "unchangedNamesDueToIntegrity": 0,
   "connectionIntegrityFailures": 0,
   "geoFilter": true,
-  "excludedTotal": 1686,
+  "excludedTotal": 1617,
   "status": "ok",
-  "acceptedBeforeGeo": 13,
-  "securityExcludedTotal": 1685,
-  "excludedByGeo": 1,
+  "acceptedBeforeGeo": 101,
+  "securityExcludedTotal": 1597,
+  "excludedByGeo": 20,
   "deliveredByLabelCountry": {
     "unknown": 5,
-    "US": 1,
+    "US": 38,
     "CY": 1,
+    "IT": 1,
+    "ES": 2,
+    "BR": 2,
+    "CH": 7,
     "AR": 1,
-    "DE": 2,
-    "SE": 1,
+    "DE": 3,
+    "FR": 11,
+    "NL": 1,
+    "SE": 2,
+    "GB": 6,
     "PL": 1
   },
   "countryBasis": "GeoIP of public literal or all DNS-resolved entry IPs (not physical route or exit country)",
@@ -62,33 +80,56 @@
       "BY",
       "KZ"
     ],
-    "excludedByGeo": 1,
-    "totalAuditedConfigurations": 13,
-    "publicLiteralIPConfigurations": 7,
-    "domainConfigurations": 6,
-    "resolvedDomainConfigurations": 6,
-    "checkedUniqueIPs": 9,
-    "checkedConfigurations": 13,
-    "requestedUniqueIPs": 9,
+    "excludedByGeo": 20,
+    "totalAuditedConfigurations": 101,
+    "publicLiteralIPConfigurations": 94,
+    "domainConfigurations": 7,
+    "resolvedDomainConfigurations": 7,
+    "checkedUniqueIPs": 99,
+    "checkedConfigurations": 101,
+    "requestedUniqueIPs": 99,
     "lookupStatus": "ok",
     "cloudflareRangesStatus": "ok",
     "decisions": {
-      "allowed_entry": 12,
-      "asn_unknown": 1
+      "allowed_entry": 81,
+      "asn_unknown": 1,
+      "cdn_or_relay_hint": 7,
+      "cloudflare_range": 12
     },
     "entryCountryByGeoIP": {
-      "NL": 9,
-      "HK": 1,
-      "US": 1,
-      "SE": 1,
-      "PL": 1
+      "NL": 12,
+      "IT": 1,
+      "FI": 1,
+      "DE": 10,
+      "ES": 1,
+      "SE": 3,
+      "US": 45,
+      "BR": 2,
+      "SG": 7,
+      "HK": 2,
+      "FR": 11,
+      "AU": 1,
+      "GB": 1,
+      "BE": 2,
+      "PL": 1,
+      "CO": 1
     },
     "entryCountryByGeoIPNonCDN": {
-      "NL": 8,
-      "HK": 1,
-      "US": 1,
-      "SE": 1,
-      "PL": 1
+      "NL": 11,
+      "IT": 1,
+      "FI": 1,
+      "DE": 4,
+      "ES": 1,
+      "SE": 3,
+      "US": 33,
+      "BR": 2,
+      "SG": 7,
+      "HK": 2,
+      "FR": 11,
+      "GB": 1,
+      "BE": 2,
+      "PL": 1,
+      "CO": 1
     },
     "lookupBatches": 1,
     "serviceAttempts": {
@@ -96,9 +137,9 @@
       "cloudflareRanges": 1,
       "tokenProbe": 1
     },
-    "dnsUniqueDomains": 5,
+    "dnsUniqueDomains": 6,
     "dnsDecisions": {
-      "resolved": 6
+      "resolved": 7
     },
     "labelSignals": {
       "configurationsWithBannedFlag": 0,
@@ -108,12 +149,12 @@
       "belarusNameMatches": 0,
       "kazakhstanNameMatches": 0,
       "unknownOrMultipleFlags": 5,
-      "singleFlagMismatch": 6
+      "singleFlagMismatch": 38
     },
     "candidateByCountry": {},
     "candidateByProtocol": {},
     "candidateTotal": 0,
-    "projectedDeliveredTotal": 12,
+    "projectedDeliveredTotal": 81,
     "candidates": [],
     "allowedEntries": [
       {
@@ -142,51 +183,465 @@
       },
       {
         "number": 6,
-        "protocol": "hysteria2",
-        "ipCountry": "NL",
+        "protocol": "vmess",
+        "ipCountry": "IT",
         "endpointType": "literal"
       },
       {
         "number": 7,
-        "protocol": "hysteria2",
-        "ipCountry": "HK",
-        "endpointType": "domain"
+        "protocol": "vmess",
+        "ipCountry": "FI",
+        "endpointType": "literal"
       },
       {
         "number": 8,
-        "protocol": "hysteria2",
+        "protocol": "vmess",
         "ipCountry": "NL",
         "endpointType": "literal"
       },
       {
         "number": 9,
+        "protocol": "vmess",
+        "ipCountry": "DE",
+        "endpointType": "literal"
+      },
+      {
+        "number": 10,
+        "protocol": "vmess",
+        "ipCountry": "NL",
+        "endpointType": "literal"
+      },
+      {
+        "number": 11,
+        "protocol": "vmess",
+        "ipCountry": "ES",
+        "endpointType": "literal"
+      },
+      {
+        "number": 12,
+        "protocol": "vmess",
+        "ipCountry": "SE",
+        "endpointType": "literal"
+      },
+      {
+        "number": 13,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 14,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 15,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 16,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 17,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 18,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 19,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 20,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 21,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 22,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 23,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 24,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 25,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 26,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 27,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 28,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 29,
+        "protocol": "vmess",
+        "ipCountry": "BR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 30,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 31,
+        "protocol": "vmess",
+        "ipCountry": "DE",
+        "endpointType": "literal"
+      },
+      {
+        "number": 32,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 33,
+        "protocol": "vmess",
+        "ipCountry": "BR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 34,
+        "protocol": "vmess",
+        "ipCountry": "SG",
+        "endpointType": "literal"
+      },
+      {
+        "number": 35,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 36,
+        "protocol": "hysteria2",
+        "ipCountry": "NL",
+        "endpointType": "literal"
+      },
+      {
+        "number": 37,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 38,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 39,
+        "protocol": "hysteria2",
+        "ipCountry": "HK",
+        "endpointType": "domain"
+      },
+      {
+        "number": 40,
+        "protocol": "hysteria2",
+        "ipCountry": "NL",
+        "endpointType": "literal"
+      },
+      {
+        "number": 41,
+        "protocol": "vmess",
+        "ipCountry": "SG",
+        "endpointType": "literal"
+      },
+      {
+        "number": 42,
         "protocol": "trojan",
         "ipCountry": "US",
         "endpointType": "domain"
       },
       {
-        "number": 10,
+        "number": 43,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 44,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 45,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 47,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 48,
+        "protocol": "vmess",
+        "ipCountry": "NL",
+        "endpointType": "literal"
+      },
+      {
+        "number": 49,
+        "protocol": "vmess",
+        "ipCountry": "SE",
+        "endpointType": "literal"
+      },
+      {
+        "number": 51,
+        "protocol": "vmess",
+        "ipCountry": "DE",
+        "endpointType": "literal"
+      },
+      {
+        "number": 53,
+        "protocol": "vmess",
+        "ipCountry": "GB",
+        "endpointType": "literal"
+      },
+      {
+        "number": 55,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 56,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 58,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 59,
+        "protocol": "vmess",
+        "ipCountry": "DE",
+        "endpointType": "literal"
+      },
+      {
+        "number": 60,
+        "protocol": "vmess",
+        "ipCountry": "BE",
+        "endpointType": "literal"
+      },
+      {
+        "number": 61,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 62,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 63,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 65,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 66,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 68,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 69,
         "protocol": "hysteria2",
         "ipCountry": "SE",
         "endpointType": "literal"
       },
       {
-        "number": 11,
+        "number": 70,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 71,
         "protocol": "hysteria2",
         "ipCountry": "NL",
         "endpointType": "literal"
       },
       {
-        "number": 12,
+        "number": 73,
         "protocol": "hysteria2",
         "ipCountry": "PL",
         "endpointType": "domain"
       },
       {
-        "number": 13,
+        "number": 74,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 76,
+        "protocol": "vmess",
+        "ipCountry": "BE",
+        "endpointType": "literal"
+      },
+      {
+        "number": 77,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 78,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 79,
+        "protocol": "vmess",
+        "ipCountry": "SG",
+        "endpointType": "literal"
+      },
+      {
+        "number": 80,
+        "protocol": "vmess",
+        "ipCountry": "SG",
+        "endpointType": "literal"
+      },
+      {
+        "number": 82,
         "protocol": "hysteria2",
         "ipCountry": "NL",
         "endpointType": "domain"
+      },
+      {
+        "number": 83,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 84,
+        "protocol": "vmess",
+        "ipCountry": "SG",
+        "endpointType": "literal"
+      },
+      {
+        "number": 85,
+        "protocol": "vmess",
+        "ipCountry": "HK",
+        "endpointType": "literal"
+      },
+      {
+        "number": 86,
+        "protocol": "vmess",
+        "ipCountry": "SG",
+        "endpointType": "literal"
+      },
+      {
+        "number": 93,
+        "protocol": "vmess",
+        "ipCountry": "CO",
+        "endpointType": "literal"
+      },
+      {
+        "number": 96,
+        "protocol": "vmess",
+        "ipCountry": "SG",
+        "endpointType": "literal"
+      },
+      {
+        "number": 97,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 98,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
+      },
+      {
+        "number": 99,
+        "protocol": "vmess",
+        "ipCountry": "FR",
+        "endpointType": "literal"
+      },
+      {
+        "number": 101,
+        "protocol": "vmess",
+        "ipCountry": "US",
+        "endpointType": "literal"
       }
     ],
     "labelOnlySuspicionTotal": 0,
