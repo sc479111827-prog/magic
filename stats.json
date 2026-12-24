@@ -18,15 +18,15 @@
     "vmess": 131,
     "trojan": 4
   },
-  "deliveredTotal": 677,
+  "deliveredTotal": 673,
   "deliveredByProtocol": {
-    "vless": 677
+    "vless": 673
   },
   "deliveredByCountry": {
     "CH": 7,
     "FR": 50,
     "US": 181,
-    "NL": 155,
+    "NL": 151,
     "DE": 104,
     "PL": 32,
     "IT": 29,
@@ -61,13 +61,13 @@
   "unchangedNamesDueToIntegrity": 0,
   "connectionIntegrityFailures": 0,
   "geoFilter": true,
-  "excludedTotal": 820,
+  "excludedTotal": 824,
   "status": "ok",
   "acceptedBeforeGeo": 797,
   "securityExcludedTotal": 700,
-  "excludedByGeo": 120,
+  "excludedByGeo": 124,
   "deliveredByLabelCountry": {
-    "unknown": 256,
+    "unknown": 255,
     "PL": 17,
     "DE": 86,
     "NL": 31,
@@ -87,7 +87,7 @@
     "GR": 4,
     "AE": 7,
     "IN": 5,
-    "HK": 6,
+    "HK": 4,
     "GB": 26,
     "MX": 4,
     "IS": 2,
@@ -110,7 +110,6 @@
     "AZ": 1,
     "MT": 1,
     "SK": 2,
-    "PK": 1,
     "UZ": 1,
     "TW": 1,
     "TJ": 1,
@@ -129,19 +128,20 @@
       "BY",
       "KZ"
     ],
-    "excludedByGeo": 120,
+    "excludedByGeo": 124,
     "totalAuditedConfigurations": 797,
     "publicLiteralIPConfigurations": 699,
     "domainConfigurations": 98,
-    "resolvedDomainConfigurations": 94,
-    "checkedUniqueIPs": 546,
-    "checkedConfigurations": 793,
-    "requestedUniqueIPs": 546,
+    "resolvedDomainConfigurations": 90,
+    "checkedUniqueIPs": 545,
+    "checkedConfigurations": 789,
+    "requestedUniqueIPs": 545,
     "lookupStatus": "ok",
     "cloudflareRangesStatus": "ok",
     "decisions": {
       "cdn_or_relay_hint": 25,
-      "allowed_entry": 677,
+      "dns_failed": 4,
+      "allowed_entry": 673,
       "candidate": 32,
       "cloudflare_range": 55,
       "allowed_entry_banned_label": 6,
@@ -151,7 +151,7 @@
       "CH": 7,
       "FR": 50,
       "US": 240,
-      "NL": 157,
+      "NL": 153,
       "DE": 110,
       "IT": 30,
       "RU": 33,
@@ -189,7 +189,7 @@
       "CH": 7,
       "FR": 50,
       "US": 181,
-      "NL": 156,
+      "NL": 152,
       "DE": 104,
       "RU": 31,
       "PL": 32,
@@ -230,8 +230,9 @@
     },
     "dnsUniqueDomains": 70,
     "dnsDecisions": {
-      "resolved": 94,
-      "cdn_or_relay_hint": 1
+      "resolved": 90,
+      "cdn_or_relay_hint": 1,
+      "dns_failed": 4
     },
     "labelSignals": {
       "configurationsWithBannedFlag": 15,
@@ -246,7 +247,7 @@
       "belarusNameMatches": 1,
       "kazakhstanNameMatches": 1,
       "unknownOrMultipleFlags": 279,
-      "singleFlagMismatch": 218
+      "singleFlagMismatch": 215
     },
     "candidateByCountry": {
       "RU": 31,
@@ -256,7 +257,7 @@
       "vless": 32
     },
     "candidateTotal": 32,
-    "projectedDeliveredTotal": 677,
+    "projectedDeliveredTotal": 673,
     "candidates": [
       {
         "number": 12,
@@ -3474,12 +3475,6 @@
         "endpointType": "literal"
       },
       {
-        "number": 562,
-        "protocol": "vless",
-        "ipCountry": "NL",
-        "endpointType": "domain"
-      },
-      {
         "number": 563,
         "protocol": "vless",
         "ipCountry": "US",
@@ -3774,12 +3769,6 @@
         "endpointType": "literal"
       },
       {
-        "number": 617,
-        "protocol": "vless",
-        "ipCountry": "NL",
-        "endpointType": "domain"
-      },
-      {
         "number": 618,
         "protocol": "vless",
         "ipCountry": "US",
@@ -3820,12 +3809,6 @@
         "protocol": "vless",
         "ipCountry": "DE",
         "endpointType": "literal"
-      },
-      {
-        "number": 627,
-        "protocol": "vless",
-        "ipCountry": "NL",
-        "endpointType": "domain"
       },
       {
         "number": 628,
@@ -4149,12 +4132,6 @@
         "number": 697,
         "protocol": "vless",
         "ipCountry": "PL",
-        "endpointType": "domain"
-      },
-      {
-        "number": 698,
-        "protocol": "vless",
-        "ipCountry": "NL",
         "endpointType": "domain"
       },
       {
