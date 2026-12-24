@@ -1,7 +1,7 @@
-// magic-v3-strict — direct public IPs only, conservative geographic allowlist. No DNS, KV or Cron.
+// magic-v4-strict — public IPs or fully audited DNS endpoints; strict geographic and transport policy.
 const SOURCE_URL = 'https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt';
 const MAX_BYTES = 4_000_000;
-const VM_CIPHERS = new Set(['auto','aes-128-gcm','chacha20-poly1305']);
+const VM_CIPHERS = new Set(['aes-128-gcm','chacha20-poly1305']);
 const FLAG = /[\u{1F1E6}-\u{1F1FF}]{2}/u;
 const bad = reason => ({ok:false,reason});
 const good = (name,clean,integrity) => ({ok:true,name,clean,integrity});
@@ -17,24 +17,32 @@ function split(link) { const i=link.indexOf('#'); return i<0?[link,'']:[link.sli
 function flag(name) {return (FLAG.exec(decoded(decoded(name)))||[])[0]||'🌐';}
 function country(name) {const f=flag(name); return f==='🌐'?'unknown':[...f].map(c=>String.fromCharCode(c.codePointAt(0)-0x1f1e6+65)).join('');}
 function disabledCheck(entries) {
-  // Refuse ambiguous/non-false values, including duplicate conflicting flags.
-  return entries.some(([k,v])=>['allowinsecure','insecure','skip-cert-verify','skipcertverify','tlsinsecure'].includes(lower(k)) && !['0','false',''].includes(lower(v)));
+  // Explicit false values only; ambiguous/empty or conflicting insecure flags are rejected.
+  const insecureKeys=new Set(['allowinsecure','insecure','skipcertverify','tlsinsecure','insecureskipverify','skipverify','tlsskipverify']);
+  const verifyKeys=new Set(['verify','verifycert','verifycertificate','verifytls','tlsverify','certverify']);
+  return entries.some(([k,v])=>{
+    const key=lower(k).replace(/[-_]/g,'');
+    if(insecureKeys.has(key)&&!['0','false'].includes(lower(v)))return true;
+    if(verifyKeys.has(key)&&!['1','true'].includes(lower(v)))return true;
+    return v!==null&&typeof v==='object'&&disabledCheck(Object.entries(v));
+  });
 }
-function one(q,key) {const values=q.getAll(key); if(values.length>1) throw Error('ambiguous parameter'); return values[0]??'';}
+function one(q,key) {
+  const values=[...q].filter(([k])=>lower(k)===lower(key)).map(([,v])=>v);
+  if(values.length>1)throw Error('ambiguous parameter');
+  return values[0]??'';
+}
 function uri(link,protocol) {
   const [base,fragment]=split(link); let u;
   try {u=new URL(base);}catch{return bad('invalid_uri');}
   if(!u.hostname||!u.username) return bad('invalid_uri');
   if(disabledCheck([...u.searchParams])) return bad('certificate_verification_disabled');
   const sec=lower(one(u.searchParams,'security'));
-  if(protocol==='vless') {
-    if(sec==='reality') {if(!one(u.searchParams,'pbk')&&!one(u.searchParams,'publicKey')) return bad('reality_missing_public_key');}
-    else if(sec!=='tls') return bad('vless_without_verified_transport');
-  } else if(protocol==='trojan') {
-    // Standard trojan:// defaults to TLS; explicit non-TLS is rejected.
+  if(protocol==='trojan') {
+    // Trojan uses TLS by default; non-TLS transport is rejected.
     if(sec && sec!=='tls') return bad('trojan_without_tls');
   } else if(protocol==='hysteria2') {
-    // Hysteria2 uses TLS 1.3; reject disabled verification above.
+    // Hysteria2 uses QUIC/TLS 1.3; reject disabled verification above.
     if(sec && sec!=='tls') return bad('unrecognized_transport_security');
   }
   return good(fragment,label=>base+'#'+encodeURIComponent(label),out=>split(out)[0]===base);
@@ -57,11 +65,11 @@ function vmess(link) {
   const [base,fragment]=split(link); const raw=decode64(base.slice(base.indexOf('://')+3));
   const {obj:o,fields}=jsonFields(raw);
   if(!o.add||!o.id||!o.port) return bad('invalid_vmess');
-  if(![0,'0',undefined].includes(o.aid)||![0,'0',undefined].includes(o.alterId))return bad('vmess_legacy_auth');
-  const tls=lower(o.tls)==='tls';
+  if(![0,'0',undefined].includes(o.aid)||![0,'0',undefined].includes(o.alterId)||(o.aid===undefined&&o.alterId===undefined))return bad('vmess_legacy_or_ambiguous_auth');
+  const tls=lower(o.tls)==='tls'; if(!tls)return bad('vmess_without_tls');
   if(disabledCheck(Object.entries(o))) return bad('certificate_verification_disabled');
-  const cipher=lower(o.scy??o.security??'auto');
-  if(!VM_CIPHERS.has(cipher)&&!(['none','zero'].includes(cipher)&&tls)) return bad('vmess_weak_or_unknown_cipher');
+  const cipher=lower(o.scy??o.security??'');
+  if(!VM_CIPHERS.has(cipher)||(o.scy!==undefined&&o.security!==undefined&&lower(o.scy)!==lower(o.security)))return bad('vmess_weak_or_unknown_cipher');
   const span=fields.get('ps'); const end=raw.lastIndexOf('}');
   const prefix=span?raw.slice(0,span[0]):raw.slice(0,end)+(fields.size?',':'')+'"ps":';
   const suffix=span?raw.slice(span[1]):raw.slice(end);
@@ -71,20 +79,21 @@ function vmess(link) {
   return good(name,clean,integrity);
 }
 function inspect(link,p) {
-  try {if(p==='vmess')return vmess(link); if(['ss','ssr','shadowsocks','shadowsocksr'].includes(p))return bad('shadowsocks_disabled'); if(['vless','trojan','hysteria2'].includes(p))return uri(link,p);return bad('unsupported_protocol');}
+  try {if(p==='vmess')return vmess(link); if(['ss','ssr','shadowsocks','shadowsocksr'].includes(p))return bad('shadowsocks_disabled'); if(p==='vless')return bad('vless_disabled'); if(['trojan','hysteria2'].includes(p))return uri(link,p);return bad('unsupported_protocol');}
   catch{return bad('invalid_or_ambiguous_format');}
 }
 function inc(o,k){o[k]=(o[k]||0)+1;}
 // Geographic classification. Never changes connection data.
-const BANNED = new Set(['RU','US','UA','BY','KZ']);
+const BANNED = new Set(['RU','UA','BY','KZ']);
 // Country names, common Ukrainian city labels and standalone country code.
 const UKRAINE_LABEL = /(?:^|[^\p{L}\p{N}])(?:ua|ukr|ukraine|ukrainian|ukraina|украин[а-яё]*|україн[а-яіїєґ]*|kyiv|kiev|odesa|odessa|kharkiv|kharkov|lviv|lvov|dnipro|dnepr|киев|київ|одесса|одеса|харьков|харків|львов|львів|днепр|дніпро)(?=$|[^\p{L}\p{N}])/iu;
 // Match explicit country names and common city labels. Avoid English lowercase "by".
 const BELARUS_LABEL = /(?:^|[^\p{L}\p{N}])(?:belarus(?:ian)?|byelorussia|беларус[а-яё]*|белорус[а-яё]*|мінск|минск|minsk|gomel|гомель|grodno|гродно|vitebsk|витебск|mogilev|могилев)(?=$|[^\p{L}\p{N}])/iu;
 const BELARUS_CODE = /(?:^|[^\p{L}\p{N}])BY(?=$|[^\p{L}\p{N}])/u;
 const KAZAKHSTAN_LABEL = /(?:^|[^\p{L}\p{N}])(?:kz|kazakhstan|kazakh|казахстан[а-яё]*|қазақстан[а-яәіңғүұқөһ]*|astana|almaty|nur[- ]sultan|астана|алматы|алма[- ]ата|нур[- ]султан)(?=$|[^\p{L}\p{N}])/iu;
-function bannedLabels(row) {return [...new Set([...row.flags.filter(c=>BANNED.has(c)), ...(row.ukraineLabel?['UA']:[]), ...(row.belarusLabel?['BY']:[]), ...(row.kazakhstanLabel?['KZ']:[])])];}
-const VERSION = 'magic-v3.2-strict';
+const RUSSIA_LABEL=/(?:^|[^\p{L}\p{N}])(?:ru|russia(?:n)?|rossiya|росси[а-яё]*|москва|moscow|санкт[- ]петербург|st[- .]petersburg|saint[- ]petersburg)(?=$|[^\p{L}\p{N}])/iu;
+function bannedLabels(row) {return [...new Set([...row.flags.filter(c=>BANNED.has(c)), ...(row.russiaLabel?['RU']:[]), ...(row.ukraineLabel?['UA']:[]), ...(row.belarusLabel?['BY']:[]), ...(row.kazakhstanLabel?['KZ']:[])])];}
+const VERSION = 'magic-v4.0-strict';
 const CDN_HINT = /cloudflare|akamai|fastly|cloudfront|amazon|google|microsoft|azure|cdn|anycast|edgecast|stackpath|bunny|imperva|incapsula|sucuri|gcore|alibaba|tencent|cachefly|ddos.guard|relay|multi.hop/i;
 function literalIP(host) {
   if(typeof host!=='string')return null;
@@ -117,61 +126,149 @@ function auditRow(link,p,name,index){
   try {
     const e=endpoint(link,p);const full=decoded(decoded(name+' '+(e.extra||'')));
     row.flags=[...new Set((full.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu)||[]).map(country))];
+    row.russiaLabel=RUSSIA_LABEL.test(full);
     row.ukraineLabel=UKRAINE_LABEL.test(full);
     row.belarusLabel=BELARUS_LABEL.test(full)||BELARUS_CODE.test(full);
     row.kazakhstanLabel=KAZAKHSTAN_LABEL.test(full);
-    row.hint=CDN_HINT.test(full);
+    row.hint=CDN_HINT.test(full)||CDN_HINT.test(e.host||'');
     const ip=literalIP(e.host);
     if(!ip)return {...row,host:typeof e.host==='string'?e.host:'',reason:e.host?'domain_endpoint':'unparsed_endpoint'};
     if(NONPUBLIC.some(r=>inRange(ip,r)))return {...row,reason:'nonpublic_ip'};
     return {...row,ip};
   }catch{return {...row,reason:'unparsed_endpoint'};}
 }
-export async function geoAudit(rows,token,fetcher=fetch){
+// Bounded retries: retry transient failures only, respect short Retry-After,
+// and leave the previous publication intact when the provider is unavailable.
+const DEFAULT_SLEEP = ms => new Promise(resolve => setTimeout(resolve,ms));
+export function httpFailure(res,prefix='http_') {
+  const error = Error(prefix+res.status);
+  const value = res.headers?.get?.('retry-after');
+  if(value) {
+    const seconds = /^\d+$/.test(value)?Number(value)*1000:Date.parse(value)-Date.now();
+    if(Number.isFinite(seconds))error.retryAfterMs=Math.max(0,seconds);
+  }
+  return error;
+}
+export async function retryTransient(operation,{sleep=DEFAULT_SLEEP,onAttempt=()=>{}}={}) {
+  for(let attempt=1;attempt<=3;attempt++) {
+    onAttempt();
+    try {return await operation();}
+    catch(error) {
+      const code=String(error?.message||'');
+      const temporary=/^(?:source_)?(?:timeout|fetch_type_error|fetch_failed|http_(?:408|425|429|5\d\d))$/.test(code);
+      if(!temporary||attempt===3)throw error;
+      const wait=Math.max(1000*2**(attempt-1),error.retryAfterMs||0);
+      // A long rate-limit window is not a reason to hammer the service.
+      if(wait>30000)throw error;
+      await sleep(wait);
+    }
+  }
+}
+// Accept only ordinary ASCII or explicit punycode DNS names. Never treat
+// unusual numeric address spellings as hostnames; never rewrite the original link.
+function domainHost(host){
+  if(typeof host!=='string')return null;
+  const h=host.toLowerCase().replace(/\.$/,'');
+  if(h.length>253||!h.includes('.')||!/[a-z]/.test(h.split('.').at(-1)))return null;
+  return h.split('.').every(x=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(x))?h:null;
+}
+async function auditDomains(domains,resolveDomain){
+  const results=new Map();
+  const names=[...domains];
+  let next=0;
+  async function worker(){
+    while(next<names.length){
+      const host=names[next++];
+      if(typeof resolveDomain!=='function'){results.set(host,{reason:'dns_resolver_unavailable'});continue;}
+      let answer;
+      try{answer=await resolveDomain(host);}catch{results.set(host,{reason:'dns_failed'});continue;}
+      if(!answer||!Array.isArray(answer.addresses)||!Array.isArray(answer.aliases)){results.set(host,{reason:'dns_failed'});continue;}
+      if(answer.aliases.some(x=>!domainHost(x))){results.set(host,{reason:'dns_invalid_alias'});continue;}
+      if(answer.aliases.some(x=>CDN_HINT.test(x))){results.set(host,{reason:'cdn_or_relay_hint'});continue;}
+      if(!answer.addresses.length){results.set(host,{reason:'dns_no_addresses'});continue;}
+      const ips=answer.addresses.map(literalIP);
+      if(ips.some(ip=>!ip||NONPUBLIC.some(r=>inRange(ip,r)))){results.set(host,{reason:'dns_nonpublic_or_invalid_ip'});continue;}
+      results.set(host,{ips:[...new Map(ips.map(ip=>[ip.text,ip])).values()]});
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(8,names.length)},worker));
+  return results;
+}
+
+export async function geoAudit(rows,token,fetcher=fetch,retryOptions={}){
   const counts=()=>Object.create(null);
   const g={mode:'diagnostic_only',scope:'all_accepted_configurations',excludedCountries:[...BANNED],excludedByGeo:0,
-    totalAuditedConfigurations:rows.length,publicLiteralIPConfigurations:0,domainConfigurations:0,
+    totalAuditedConfigurations:rows.length,publicLiteralIPConfigurations:0,domainConfigurations:0,resolvedDomainConfigurations:0,
     checkedUniqueIPs:0,checkedConfigurations:0,requestedUniqueIPs:0,lookupStatus:'not_needed',cloudflareRangesStatus:'not_needed',
     decisions:counts(),entryCountryByGeoIP:counts(),entryCountryByGeoIPNonCDN:counts(),
-    labelSignals:{configurationsWithBannedFlag:0,byCountry:counts(),ukraineNameMatches:0,belarusNameMatches:0,kazakhstanNameMatches:0,unknownOrMultipleFlags:0,singleFlagMismatch:0},
+    lookupBatches:0,serviceAttempts:{lookup:0,cloudflareRanges:0,tokenProbe:0},
+    dnsUniqueDomains:0,dnsDecisions:counts(),
+    labelSignals:{configurationsWithBannedFlag:0,byCountry:counts(),russiaNameMatches:0,ukraineNameMatches:0,belarusNameMatches:0,kazakhstanNameMatches:0,unknownOrMultipleFlags:0,singleFlagMismatch:0},
     candidateByCountry:counts(),candidateByProtocol:counts(),candidateTotal:0,projectedDeliveredTotal:rows.length,candidates:[],allowedEntries:[],
     labelOnlySuspicionTotal:0,entryBannedButAmbiguousTotal:0,
-    note:'Strict selection uses public literal entry IPs, GeoIP, ASN, known CDN ranges and label hints. Hidden hops, actual physical route and all CDN networks cannot be verified.'};
-  const pending=[];
+    note:'Literal and DNS-resolved public entry IPs are audited; all DNS answers must be public, non-CDN, fully classified and in one permitted country. DNS can change or differ by client location; hidden hops and actual exit country cannot be verified.'};
+  const pending=[],domainRows=[],domains=new Set();
   for(const r of rows){
     const bannedFlags=r.flags.filter(c=>BANNED.has(c));
     if(bannedFlags.length){g.labelSignals.configurationsWithBannedFlag++;for(const c of bannedFlags)inc(g.labelSignals.byCountry,c);}
+    if(r.russiaLabel)g.labelSignals.russiaNameMatches++;
     if(r.ukraineLabel)g.labelSignals.ukraineNameMatches++;
     if(r.belarusLabel)g.labelSignals.belarusNameMatches++;
     if(r.kazakhstanLabel)g.labelSignals.kazakhstanNameMatches++;
     if(r.flags.length!==1)g.labelSignals.unknownOrMultipleFlags++;
-    if(r.reason){inc(g.decisions,r.reason);if(r.reason==='domain_endpoint')g.domainConfigurations++;if(bannedLabels(r).length)g.labelOnlySuspicionTotal++;}
-    else pending.push(r);
+    if(r.reason==='domain_endpoint'){
+      g.domainConfigurations++;
+      const host=domainHost(r.host);
+      if(!host){inc(g.decisions,'dns_invalid_name');if(bannedLabels(r).length)g.labelOnlySuspicionTotal++;continue;}
+      if(r.hint){inc(g.decisions,'cdn_or_relay_hint');if(bannedLabels(r).length)g.labelOnlySuspicionTotal++;continue;}
+      domains.add(host);domainRows.push({...r,host});continue;
+    }
+    if(r.reason){inc(g.decisions,r.reason);if(bannedLabels(r).length)g.labelOnlySuspicionTotal++;}
+    else {g.publicLiteralIPConfigurations++;pending.push({...r,ips:[r.ip],endpointType:'literal'});}
   }
-  g.publicLiteralIPConfigurations=pending.length;
-  const ips=[...new Set(pending.map(r=>r.ip.text))];
+  g.dnsUniqueDomains=domains.size;
+  const dns=await auditDomains(domains,retryOptions.resolveDomain);
+  for(const r of domainRows){
+    const result=dns.get(r.host);
+    if(!result?.ips){const reason=result?.reason||'dns_failed';inc(g.dnsDecisions,reason);inc(g.decisions,reason);if(bannedLabels(r).length)g.labelOnlySuspicionTotal++;continue;}
+    g.resolvedDomainConfigurations++;inc(g.dnsDecisions,'resolved');
+    pending.push({...r,ips:result.ips,endpointType:'domain'});
+  }
+  // Maintain original input order in the subscription.
+  pending.sort((a,b)=>a.index-b.index);
+  const ips=[...new Set(pending.flatMap(r=>r.ips.map(ip=>ip.text)))];
   g.requestedUniqueIPs=ips.length;
   if(!pending.length)return g;
   if(typeof token!=='string'||!token.trim()){g.lookupStatus='missing_token';g.decisions.geo_unavailable=pending.length;return g;}
-  // The current source fits into one batch; fail open if the input grows beyond the API limit.
-  if(ips.length>1000){g.lookupStatus='batch_limit';g.decisions.geo_unavailable=pending.length;return g;}
-  // Report only controlled error codes; never print request URLs, headers or tokens.
-  const diagnostic=async(url,options,timeout)=>{
+  // Keep each IPinfo batch within the original 1000-IP API limit.
+  // Do not use a partial set if any batch fails.
+  const diagnostic=async(service,url,options,timeout)=>retryTransient(async()=>{
     const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);
     try {
       let res;
       try {res=await fetcher(url,{...options,signal:controller.signal,redirect:'manual'});}
       catch(e){throw Error(controller.signal.aborted?'timeout':e?.name==='TypeError'?'fetch_type_error':'fetch_failed');}
-      if(!res.ok)throw Error('http_'+res.status);
+      if(!res.ok)throw httpFailure(res);
       try{return await res.json();}catch{throw Error(controller.signal.aborted?'timeout':'invalid_json');}
     }finally{clearTimeout(timer);}
-  };
+  },{...retryOptions,onAttempt:()=>{g.serviceAttempts[service]++;}});
   const headers={Authorization:'Bearer '+token.trim(),Accept:'application/json'};
-  g.requestedUniqueIPs=ips.length;
+  const lookupBatches=async()=>{
+    const data=Object.create(null);
+    for(let start=0;start<ips.length;start+=1000){
+      const batch=ips.slice(start,start+1000);
+      g.lookupBatches++;
+      const response=await diagnostic('lookup','https://api.ipinfo.io/batch/lite',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(batch)},25000);
+      if(!response||typeof response!=='object'||Array.isArray(response))throw Error('invalid_response');
+      // Only copy the requested keys, never trust unexpected keys.
+      for(const ip of batch)if(Object.hasOwn(response,ip))data[ip]=response[ip];
+    }
+    return data;
+  };
   const [lookup,ranges,probe]=await Promise.allSettled([
-    (async()=>{const data=await diagnostic('https://api.ipinfo.io/batch/lite',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(ips)},25000);if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid_response');return data;})(),
-    (async()=>{const j=await diagnostic('https://api.cloudflare.com/client/v4/ips',{headers:{Accept:'application/json'}},15000);const a=j.result?.ipv4_cidrs,b=j.result?.ipv6_cidrs;if(!j.success||!Array.isArray(a)||!a.length||!Array.isArray(b)||!b.length)throw Error('invalid_ranges');try{return [...a,...b].map(cidr);}catch{throw Error('invalid_ranges');}})(),
-    (async()=>{const j=await diagnostic('https://api.ipinfo.io/lite/8.8.8.8',{headers},15000);if(j?.ip!=='8.8.8.8'||!j.country_code)throw Error('invalid_response');return true;})()
+    lookupBatches(),
+    (async()=>{const j=await diagnostic('cloudflareRanges','https://api.cloudflare.com/client/v4/ips',{headers:{Accept:'application/json'}},15000);const a=j.result?.ipv4_cidrs,b=j.result?.ipv6_cidrs;if(!j.success||!Array.isArray(a)||!a.length||!Array.isArray(b)||!b.length)throw Error('invalid_ranges');try{return [...a,...b].map(cidr);}catch{throw Error('invalid_ranges');}})(),
+    (async()=>{const j=await diagnostic('tokenProbe','https://api.ipinfo.io/lite/8.8.8.8',{headers},15000);if(j?.ip!=='8.8.8.8'||!j.country_code)throw Error('invalid_response');return true;})()
   ]);
   const status=r=>r.status==='fulfilled'?'ok':/^(?:http_\d{3}|timeout|fetch_type_error|fetch_failed|invalid_json|invalid_response|invalid_ranges)$/.test(r.reason?.message)?r.reason.message:'unavailable';
   g.lookupStatus=status(lookup);g.cloudflareRangesStatus=status(ranges);g.tokenProbeStatus=status(probe);
@@ -179,27 +276,33 @@ export async function geoAudit(rows,token,fetcher=fetch){
   const valid=new Map();for(const key of ips){const v=lookup.value[key];if(v&&typeof v==='object'&&literalIP(v.ip)?.text===key&&/^[A-Z]{2}$/.test(v.country_code||'')){valid.set(key,v);}}
   g.checkedUniqueIPs=valid.size;
   for(const r of pending){
-    const v=valid.get(r.ip.text);let decision;
+    const values=r.ips.map(ip=>({ip,v:valid.get(ip.text)}));
+    const unknown=values.some(({v})=>!v);
+    const countries=[...new Set(values.filter(({v})=>v).map(({v})=>v.country_code))];
+    const bannedCountry=countries.find(c=>BANNED.has(c));
     const bannedFlags=bannedLabels(r);
-    if(v){
-      g.checkedConfigurations++;inc(g.entryCountryByGeoIP,v.country_code);
-      if(r.flags.length===1&&r.flags[0]!==v.country_code)g.labelSignals.singleFlagMismatch++;
-    }
+    let decision;
+    if(!unknown){g.checkedConfigurations++;if(countries.length===1){
+      const c=countries[0];inc(g.entryCountryByGeoIP,c);
+      if(r.flags.length===1&&r.flags[0]!==c)g.labelSignals.singleFlagMismatch++;
+    }else inc(g.entryCountryByGeoIP,'mixed');}
     if(ranges.status!=='fulfilled')decision='cdn_ranges_unavailable';
-    else if(ranges.value.some(c=>inRange(r.ip,c)))decision='cloudflare_range';
-    else if(!v)decision='geo_unknown';
-    else if(v.anycast===true||v.is_anycast===true||v.bogon===true||v.is_bogon===true||v.asn==='AS13335'||r.hint||CDN_HINT.test(String(v.as_name||'')+' '+String(v.as_domain||'')))decision='cdn_or_relay_hint';
-    else if(!/^AS\d+$/.test(v.asn||'')||!v.as_name||!v.as_domain)decision='asn_unknown';
+    else if(values.some(({ip})=>ranges.value.some(c=>inRange(ip,c))))decision='cloudflare_range';
+    else if(unknown)decision='geo_unknown';
+    else if(r.hint||values.some(({v})=>v.anycast===true||v.is_anycast===true||v.bogon===true||v.is_bogon===true||v.asn==='AS13335'||CDN_HINT.test(String(v.as_name||'')+' '+String(v.as_domain||''))))decision='cdn_or_relay_hint';
+    else if(values.some(({v})=>!/^AS\d+$/.test(v.asn||'')||!v.as_name||!v.as_domain))decision='asn_unknown';
     else {
-      inc(g.entryCountryByGeoIPNonCDN,v.country_code);
-      if(BANNED.has(v.country_code)){
-        decision='candidate';g.candidateTotal++;inc(g.candidateByCountry,v.country_code);inc(g.candidateByProtocol,r.protocol);
-        g.candidates.push({number:r.index,protocol:r.protocol,flagCountries:r.flags,ipCountry:v.country_code,asn:v.asn,flagAgrees:r.flags.includes(v.country_code)});
-      }else {decision=bannedFlags.length?'allowed_entry_banned_label':'allowed_entry';
-        if(decision==='allowed_entry')g.allowedEntries.push({number:r.index,protocol:r.protocol,ipCountry:v.country_code});
+      if(countries.length===1)inc(g.entryCountryByGeoIPNonCDN,countries[0]);else inc(g.entryCountryByGeoIPNonCDN,'mixed');
+      if(bannedCountry){
+        decision='candidate';g.candidateTotal++;inc(g.candidateByCountry,bannedCountry);inc(g.candidateByProtocol,r.protocol);
+        g.candidates.push({number:r.index,protocol:r.protocol,flagCountries:r.flags,ipCountry:bannedCountry,asn:values.find(({v})=>v.country_code===bannedCountry).v.asn,flagAgrees:r.flags.includes(bannedCountry)});
+      }else if(countries.length!==1)decision='domain_geo_mixed';
+      else {
+        decision=bannedFlags.length?'allowed_entry_banned_label':'allowed_entry';
+        if(decision==='allowed_entry')g.allowedEntries.push({number:r.index,protocol:r.protocol,ipCountry:countries[0],endpointType:r.endpointType});
       }
     }
-    if(decision!=='candidate'&&v&&BANNED.has(v.country_code))g.entryBannedButAmbiguousTotal++;
+    if(decision!=='candidate'&&bannedCountry)g.entryBannedButAmbiguousTotal++;
     if(decision!=='candidate'&&bannedFlags.length)g.labelOnlySuspicionTotal++;
     inc(g.decisions,decision);
   }
@@ -231,13 +334,13 @@ export function buildSubscription(input, collectGeo=false) {
   return {body,stats,geoRows};
 }
 // Use the very same classification for subscription and stats. No server addresses are sent except to IPinfo.
-export async function buildStrictSubscription(input, token, fetcher=fetch){
+export async function buildStrictSubscription(input, token, fetcher=fetch, retryOptions={}){
   const base=buildSubscription(input,true);
   const {stats,geoRows}=base;
-  const geo=await geoAudit(geoRows,token,fetcher);
+  const geo=await geoAudit(geoRows,token,fetcher,retryOptions);
   const acceptedBeforeGeo=stats.deliveredTotal;
   const securityExcludedTotal=stats.excludedTotal;
-  const unavailable=geo.publicLiteralIPConfigurations>0 && (geo.lookupStatus!=='ok'||geo.cloudflareRangesStatus!=='ok'||geo.checkedUniqueIPs===0);
+  const unavailable=geo.requestedUniqueIPs>0 && (geo.lookupStatus!=='ok'||geo.cloudflareRangesStatus!=='ok'||geo.tokenProbeStatus!=='ok'||geo.checkedUniqueIPs!==geo.requestedUniqueIPs);
   // Do not publish an unfiltered or empty subscription on a provider failure.
   const allowed=unavailable?[]:geo.allowedEntries;
   const originalLines=base.body.split('\n').filter(l=>/^[a-z][a-z\d+.-]*:\/\//i.test(l));
@@ -250,14 +353,14 @@ export async function buildStrictSubscription(input, token, fetcher=fetch){
     selected.push(link);inc(deliveredByProtocol,entry.protocol);inc(deliveredByCountry,entry.ipCountry);
     const row=geoRows[entry.number-1];inc(deliveredByLabelCountry,row.flags[0]||'unknown');
   }
-  const status=unavailable?'geo_unavailable':selected.length?'ok':'no_eligible_servers';
+  const status=unavailable?(geo.lookupStatus==='ok'&&geo.cloudflareRangesStatus==='ok'&&geo.tokenProbeStatus==='ok'&&geo.checkedUniqueIPs!==geo.requestedUniqueIPs?'incomplete_geo_lookup':'geo_unavailable'):selected.length?'ok':'no_eligible_servers';
   geo.mode='strict';geo.excludedByGeo=unavailable?null:acceptedBeforeGeo-selected.length;
   stats.geoFilter=true;stats.status=status;stats.acceptedBeforeGeo=acceptedBeforeGeo;
   stats.securityExcludedTotal=securityExcludedTotal;stats.excludedByGeo=geo.excludedByGeo;
   stats.excludedTotal=unavailable?null:stats.sourceLinks-selected.length;
   stats.deliveredTotal=selected.length;stats.deliveredByProtocol=deliveredByProtocol;
   stats.deliveredByCountry=deliveredByCountry;stats.deliveredByLabelCountry=deliveredByLabelCountry;
-  stats.countryBasis='GeoIP of direct public entry IP (not physical route or exit country)';
+  stats.countryBasis='GeoIP of public literal or all DNS-resolved entry IPs (not physical route or exit country)';
   stats.cleanedNamesScope='before geographic filter';
   stats.geoAudit=geo;
   const body=['#profile-title: magic','#profile-update-interval: 1',`#announce: Серверов: ${selected.length}`,'',...selected,''].join('\n');
