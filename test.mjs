@@ -34,24 +34,25 @@ function fixture({input=valid,countries={},metadata={},domains={},omit=[]}={}){
 const dns=(addresses,aliases=[])=>({addresses,aliases});
 
 test('strict protocols: only verified TLS VMess, Trojan and Hysteria2; VLESS/SS/SSR blocked',async()=>{
-  const originals=[valid,hysteria('9.9.9.9'),vmess({}),vmess({scy:'chacha20-poly1305'})];
-  const bad=[vless,'ss://example','ssr://example',vmess({scy:'auto'}),vmess({scy:'none'}),vmess({scy:'zero'}),vmess({scy:'aes-128-cfb'}),vmess({aid:'1'}),vmess({aid:undefined}),vmess({tls:''}),vmess({allowInsecure:true}),trojan('9.9.9.9','sample','security=none'),trojan('9.9.9.9','sample','security=tls&skip-cert-verify=1'),hysteria('9.9.9.9','sample','insecure=1'),trojan('9.9.9.9','sample','security=tls&allowInsecure='),hysteria('9.9.9.9','sample','skip_cert_verify=true')];
+  const originals=[valid,hysteria('9.9.9.9'),vmess({}),vmess({scy:'chacha20-poly1305'}),vmess({scy:'auto'})];
+  const bad=[vless,'ss://example','ssr://example',vmess({scy:undefined}),vmess({scy:'none'}),vmess({scy:'zero'}),vmess({scy:'aes-128-cfb'}),vmess({aid:'1'}),vmess({aid:undefined}),vmess({tls:''}),vmess({allowInsecure:true}),trojan('9.9.9.9','sample','security=none'),trojan('9.9.9.9','sample','security=tls&skip-cert-verify=1'),hysteria('9.9.9.9','sample','insecure=1'),trojan('9.9.9.9','sample','security=tls&allowInsecure='),hysteria('9.9.9.9','sample','skip_cert_verify=true')];
   const f=fixture({input:[...originals,...bad].join('\n')});
   const {body,stats}=await f.run();
-  assert.equal(stats.version,'magic-v4.0-strict');
-  assert.equal(stats.sourceLinks,20);
-  assert.equal(stats.deliveredTotal,4);
-  assert.deepEqual({...stats.deliveredByProtocol},{trojan:1,hysteria2:1,vmess:2});
+  assert.equal(stats.version,'magic-v4.1-strict');
+  assert.equal(stats.sourceLinks,21);
+  assert.equal(stats.deliveredTotal,5);
+  assert.deepEqual({...stats.deliveredByProtocol},{trojan:1,hysteria2:1,vmess:3});
   assert.equal(stats.excludedByReason.vless_disabled,1);
   assert.equal(stats.excludedByReason.shadowsocks_disabled,2);
   assert.equal(stats.excludedByReason.certificate_verification_disabled,5);
   assert.equal(stats.connectionIntegrityFailures,0);
   const sent=body.split('\n').filter(l=>l.includes('://'));
-  assert.equal(sent.length,4);
+  assert.equal(sent.length,5);
   for(const link of originals.slice(0,2))assert.ok(sent.some(s=>s.split('#')[0]===link.split('#')[0]));
   const vmessSent=sent.filter(s=>s.startsWith('vmess://')).map(s=>JSON.parse(Buffer.from(s.slice(8),'base64').toString('utf8')));
   assert.deepEqual({...vmessSent[0],ps:vmessObject.ps},vmessObject);
   assert.deepEqual({...vmessSent[1],ps:vmessObject.ps},{...vmessObject,scy:'chacha20-poly1305'});
+  assert.deepEqual({...vmessSent[2],ps:vmessObject.ps},{...vmessObject,scy:'auto'});
   assert.equal(stats.geoAudit.requestedUniqueIPs,1);
 });
 
@@ -155,4 +156,18 @@ test('nested insecure flags, positive verification disabled, and ambiguous secur
   assert.equal(stats.deliveredTotal,1);
   assert.equal(stats.excludedByReason.certificate_verification_disabled,2);
   assert.equal(stats.excludedByReason.invalid_or_ambiguous_format,1);
+});
+
+
+test('explicit VMess auto requires TLS, explicit zero AlterId, verified certificates, and no conflicting cipher',async()=>{
+  const accepted=vmess({scy:'auto'});
+  const bad=[vmess({scy:'auto',tls:''}),vmess({scy:'auto',aid:'1'}),vmess({scy:'auto',aid:undefined}),vmess({scy:'auto',allowInsecure:true}),vmess({scy:'auto',security:'none'}),vmess({scy:undefined}),vmess({scy:'none'})];
+  const f=fixture({input:[accepted,...bad].join('\n')});
+  const {stats,body}=await f.run();
+  assert.equal(stats.sourceLinks,8);
+  assert.equal(stats.deliveredTotal,1);
+  assert.equal(stats.deliveredByProtocol.vmess,1);
+  const link=body.split('\n').find(l=>l.startsWith('vmess://'));
+  const actual=JSON.parse(Buffer.from(link.slice(8),'base64').toString('utf8'));
+  assert.deepEqual({...actual,ps:vmessObject.ps},{...vmessObject,scy:'auto'});
 });

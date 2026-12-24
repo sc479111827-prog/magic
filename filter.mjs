@@ -1,7 +1,8 @@
 // magic-v4-strict — public IPs or fully audited DNS endpoints; strict geographic and transport policy.
 const SOURCE_URL = 'https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt';
 const MAX_BYTES = 4_000_000;
-const VM_CIPHERS = new Set(['aes-128-gcm','chacha20-poly1305']);
+// Xray auto selects AES-128-GCM or ChaCha20-Poly1305; require it explicitly.
+const VM_CIPHERS = new Set(['aes-128-gcm','chacha20-poly1305','auto']);
 const FLAG = /[\u{1F1E6}-\u{1F1FF}]{2}/u;
 const bad = reason => ({ok:false,reason});
 const good = (name,clean,integrity) => ({ok:true,name,clean,integrity});
@@ -93,7 +94,7 @@ const BELARUS_CODE = /(?:^|[^\p{L}\p{N}])BY(?=$|[^\p{L}\p{N}])/u;
 const KAZAKHSTAN_LABEL = /(?:^|[^\p{L}\p{N}])(?:kz|kazakhstan|kazakh|казахстан[а-яё]*|қазақстан[а-яәіңғүұқөһ]*|astana|almaty|nur[- ]sultan|астана|алматы|алма[- ]ата|нур[- ]султан)(?=$|[^\p{L}\p{N}])/iu;
 const RUSSIA_LABEL=/(?:^|[^\p{L}\p{N}])(?:ru|russia(?:n)?|rossiya|росси[а-яё]*|москва|moscow|санкт[- ]петербург|st[- .]petersburg|saint[- ]petersburg)(?=$|[^\p{L}\p{N}])/iu;
 function bannedLabels(row) {return [...new Set([...row.flags.filter(c=>BANNED.has(c)), ...(row.russiaLabel?['RU']:[]), ...(row.ukraineLabel?['UA']:[]), ...(row.belarusLabel?['BY']:[]), ...(row.kazakhstanLabel?['KZ']:[])])];}
-const VERSION = 'magic-v4.0-strict';
+const VERSION = 'magic-v4.1-strict';
 const CDN_HINT = /cloudflare|akamai|fastly|cloudfront|amazon|google|microsoft|azure|cdn|anycast|edgecast|stackpath|bunny|imperva|incapsula|sucuri|gcore|alibaba|tencent|cachefly|ddos.guard|relay|multi.hop/i;
 function literalIP(host) {
   if(typeof host!=='string')return null;
