@@ -2,12 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generate,createDomainResolver} from './update.mjs';
 
-const trojan=(host,label='sample',query='security=tls')=>'trojan://synthetic-password@'+host+':443?'+query+'#'+encodeURIComponent(label);
-const hysteria=(host,label='sample',query='sni=example.org')=>'hysteria2://synthetic-password@'+host+':443?'+query+'#'+encodeURIComponent(label);
-const vmessObject={v:'2',ps:'sample',add:'9.9.9.9',port:'443',id:'00000000-0000-4000-8000-000000000002',aid:'0',scy:'aes-128-gcm',net:'tcp',tls:'tls'};
-const vmess=changes=>'vmess://'+Buffer.from(JSON.stringify({...vmessObject,...changes})).toString('base64');
-const vless='vless://00000000-0000-4000-8000-000000000001@9.9.9.9:443?security=tls';
-const valid=trojan('9.9.9.9','🇫🇷 safe');
+const vless=(host,label='sample',query='security=tls')=>'vless://00000000-0000-4000-8000-000000000001@'+host+':443?'+query+'#'+encodeURIComponent(label);
+const valid=vless('9.9.9.9','🇫🇷 safe');
+const realityKey='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 const info=(ip,country='FR',props={})=>({ip,country_code:country,asn:'AS12345',as_name:'Example Network',as_domain:'example.org',...props});
 const ranges={success:true,result:{ipv4_cidrs:['1.1.1.0/24'],ipv6_cidrs:['2606:4700::/32']}};
 
@@ -33,32 +30,40 @@ function fixture({input=valid,countries={},metadata={},domains={},omit=[]}={}){
 }
 const dns=(addresses,aliases=[])=>({addresses,aliases});
 
-test('strict protocols: only verified TLS VMess, Trojan and Hysteria2; VLESS/SS/SSR blocked',async()=>{
-  const originals=[valid,hysteria('9.9.9.9'),vmess({}),vmess({scy:'chacha20-poly1305'}),vmess({scy:'auto'})];
-  const bad=[vless,'ss://example','ssr://example',vmess({scy:undefined}),vmess({scy:'none'}),vmess({scy:'zero'}),vmess({scy:'aes-128-cfb'}),vmess({aid:'1'}),vmess({aid:undefined}),vmess({tls:''}),vmess({allowInsecure:true}),trojan('9.9.9.9','sample','security=none'),trojan('9.9.9.9','sample','security=tls&skip-cert-verify=1'),hysteria('9.9.9.9','sample','insecure=1'),trojan('9.9.9.9','sample','security=tls&allowInsecure='),hysteria('9.9.9.9','sample','skip_cert_verify=true')];
-  const f=fixture({input:[...originals,...bad].join('\n')});
+test('allow only VLESS with TLS or Reality, preserve exact connection bytes',async()=>{
+  const originals=[valid,vless('9.9.9.9','🇫🇷 reality','security=reality&pbk='+realityKey+'&sni=example.org'),
+    vless('9.9.9.9','sample','security=reality&publicKey='+realityKey),
+    vless('9.9.9.9','sample','security=tls&allowInsecure=false')];
+  const rejected=[
+    'vmess://not-needed','trojan://synthetic@example.org:443','hysteria2://synthetic@example.org:443','hy2://synthetic@example.org:443','ss://example','ssr://example','socks://example',
+    vless('9.9.9.9','sample','security=none'),vless('9.9.9.9','sample','type=tcp'),
+    vless('9.9.9.9','sample','security=reality'),vless('9.9.9.9','sample','security=reality&pbk='+realityKey+'&publicKey=conflict'),
+    vless('9.9.9.9','sample','security=tls&allowInsecure=1'),vless('9.9.9.9','sample','security=tls&skip-cert-verify=true'),
+    vless('9.9.9.9','sample','security=reality&pbk='+realityKey+'&insecure=1'),
+    vless('9.9.9.9','sample','security=tls&Security=none')
+  ];
+  const f=fixture({input:[...originals,...rejected].join('\n')});
   const {body,stats}=await f.run();
-  assert.equal(stats.version,'magic-v4.1-strict');
-  assert.equal(stats.sourceLinks,21);
-  assert.equal(stats.deliveredTotal,5);
-  assert.deepEqual({...stats.deliveredByProtocol},{trojan:1,hysteria2:1,vmess:3});
-  assert.equal(stats.excludedByReason.vless_disabled,1);
+  assert.equal(stats.version,'magic-v4.2-vless-only');
+  assert.equal(stats.sourceLinks,19);
+  assert.equal(stats.deliveredTotal,4);
+  assert.deepEqual({...stats.deliveredByProtocol},{vless:4});
+  assert.equal(stats.excludedByReason.protocol_disabled,5);
   assert.equal(stats.excludedByReason.shadowsocks_disabled,2);
-  assert.equal(stats.excludedByReason.certificate_verification_disabled,5);
+  assert.equal(stats.excludedByReason.certificate_verification_disabled,3);
+  assert.equal(stats.excludedByReason.vless_without_verified_transport,2);
+  assert.equal(stats.excludedByReason.reality_missing_public_key,1);
+  assert.equal(stats.excludedByReason.reality_conflicting_public_keys,1);
+  assert.equal(stats.excludedByReason.invalid_or_ambiguous_format,1);
   assert.equal(stats.connectionIntegrityFailures,0);
   const sent=body.split('\n').filter(l=>l.includes('://'));
-  assert.equal(sent.length,5);
-  for(const link of originals.slice(0,2))assert.ok(sent.some(s=>s.split('#')[0]===link.split('#')[0]));
-  const vmessSent=sent.filter(s=>s.startsWith('vmess://')).map(s=>JSON.parse(Buffer.from(s.slice(8),'base64').toString('utf8')));
-  assert.deepEqual({...vmessSent[0],ps:vmessObject.ps},vmessObject);
-  assert.deepEqual({...vmessSent[1],ps:vmessObject.ps},{...vmessObject,scy:'chacha20-poly1305'});
-  assert.deepEqual({...vmessSent[2],ps:vmessObject.ps},{...vmessObject,scy:'auto'});
+  assert.deepEqual(sent.map(s=>s.split('#')[0]),originals.map(s=>s.split('#')[0]));
   assert.equal(stats.geoAudit.requestedUniqueIPs,1);
 });
 
 test('US is allowed, Russia Ukraine Belarus Kazakhstan excluded by IP, flags and explicit labels',async()=>{
-  const input=[valid,trojan('8.8.4.4','🇺🇸 sample'),trojan('4.2.2.1'),trojan('4.2.2.2'),trojan('4.2.2.3'),trojan('4.2.2.4'),
-    trojan('4.2.2.5','🇷🇺'),trojan('4.2.2.6','Kyiv'),trojan('4.2.2.7','Minsk'),trojan('4.2.2.8','Almaty'),trojan('4.2.2.9','Moscow')].join('\n');
+  const input=[valid,vless('8.8.4.4','🇺🇸 sample'),vless('4.2.2.1'),vless('4.2.2.2'),vless('4.2.2.3'),vless('4.2.2.4'),
+    vless('4.2.2.5','🇷🇺'),vless('4.2.2.6','Kyiv'),vless('4.2.2.7','Minsk'),vless('4.2.2.8','Almaty'),vless('4.2.2.9','Moscow')].join('\n');
   const f=fixture({input,countries:{'8.8.4.4':'US','4.2.2.1':'RU','4.2.2.2':'UA','4.2.2.3':'BY','4.2.2.4':'KZ'}});
   const {stats}=await f.run();
   assert.deepEqual(stats.geoAudit.excludedCountries,['RU','UA','BY','KZ']);
@@ -68,8 +73,8 @@ test('US is allowed, Russia Ukraine Belarus Kazakhstan excluded by IP, flags and
 });
 
 test('domain DNS A+AAAA same allowed country: preserve exact hostname, dedupe queries and order',async()=>{
-  const a=trojan('vpn.example.org','🇫🇷 sample','security=tls&sni=vpn.example.org');
-  const b=hysteria('vpn.example.org');
+  const a=vless('vpn.example.org','🇫🇷 sample','security=tls&sni=vpn.example.org');
+  const b=vless('vpn.example.org');
   const f=fixture({input:[a,valid,b].join('\n'),domains:{'vpn.example.org':dns(['9.9.9.9','2001:4860::1'])}});
   const {body,stats}=await f.run();
   assert.equal(stats.deliveredTotal,3);
@@ -84,7 +89,7 @@ test('domain DNS A+AAAA same allowed country: preserve exact hostname, dedupe qu
 
 test('mixed geography, banned address, unknown DNS, private answer and known CDN all excluded',async()=>{
   const hosts=['mixed.example.org','banned.example.org','unknown.example.org','private.example.org','cname.example.org','cf.example.org','cdnnet.example.org','noasn.example.org','empty.example.org','alias.example.org'];
-  const f=fixture({input:[valid,...hosts.map(h=>trojan(h))].join('\n'),domains:{
+  const f=fixture({input:[valid,...hosts.map(h=>vless(h))].join('\n'),domains:{
     'mixed.example.org':dns(['8.8.4.4','9.9.9.9']),
     'banned.example.org':dns(['4.2.2.1','9.9.9.9']),
     'private.example.org':dns(['192.168.1.10','9.9.9.9']),
@@ -111,19 +116,19 @@ test('mixed geography, banned address, unknown DNS, private answer and known CDN
 });
 
 test('domain with a missing GeoIP answer cannot be published',async()=>{
-  const f=fixture({input:[valid,trojan('vpn.example.org')].join('\n'),domains:{'vpn.example.org':dns(['9.9.9.9','8.8.4.4'])},omit:['8.8.4.4']});
+  const f=fixture({input:[valid,vless('vpn.example.org')].join('\n'),domains:{'vpn.example.org':dns(['9.9.9.9','8.8.4.4'])},omit:['8.8.4.4']});
   await assert.rejects(f.run(),e=>e.message==='filter_incomplete_geo_lookup');
 });
 
 test('only domains, valid DNS and US: publication works',async()=>{
-  const f=fixture({input:trojan('vpn.example.org','🇺🇸'),domains:{'vpn.example.org':dns(['8.8.4.4'])},countries:{'8.8.4.4':'US'}});
+  const f=fixture({input:vless('vpn.example.org','🇺🇸'),domains:{'vpn.example.org':dns(['8.8.4.4'])},countries:{'8.8.4.4':'US'}});
   const {stats}=await f.run();
   assert.equal(stats.deliveredTotal,1);
   assert.equal(stats.geoAudit.publicLiteralIPConfigurations,0);
   assert.deepEqual({...stats.deliveredByCountry},{US:1});
 });
 test('all DNS unavailable: refuse empty publication',async()=>{
-  const f=fixture({input:trojan('vpn.example.org')});
+  const f=fixture({input:vless('vpn.example.org')});
   await assert.rejects(f.run(),/filter_no_eligible_servers/);
 });
 
@@ -146,28 +151,18 @@ test('Node DNS adapter rejects a CNAME loop',async()=>{
   const resolver={resolve4:async()=>['9.9.9.9'],resolve6:async()=>[],resolveCname:async()=>['vpn.example.org']};
   await assert.rejects(createDomainResolver(resolver)('vpn.example.org'),/cname_loop/);
 });
-test('nested insecure flags, positive verification disabled, and ambiguous security ignored by no parser',async()=>{
+test('ambiguous security and disabled positive verification are rejected',async()=>{
   const f=fixture({input:[valid,
-    vmess({tlsSettings:{allowInsecure:true}}),
-    trojan('9.9.9.9','sample','security=tls&verifyCert=false'),
-    hysteria('9.9.9.9','sample','security=tls&Security=none')
+    vless('9.9.9.9','sample','security=tls&verifyCert=false'),
+    vless('9.9.9.9','sample','security=tls&Security=none'),
+    vless('9.9.9.9','sample','security=reality&pbk='+realityKey+'&PBK=conflict')
   ].join('\n')});
   const {stats}=await f.run();
   assert.equal(stats.deliveredTotal,1);
-  assert.equal(stats.excludedByReason.certificate_verification_disabled,2);
-  assert.equal(stats.excludedByReason.invalid_or_ambiguous_format,1);
+  assert.equal(stats.excludedByReason.certificate_verification_disabled,1);
+  assert.equal(stats.excludedByReason.invalid_or_ambiguous_format,2);
 });
-
-
-test('explicit VMess auto requires TLS, explicit zero AlterId, verified certificates, and no conflicting cipher',async()=>{
-  const accepted=vmess({scy:'auto'});
-  const bad=[vmess({scy:'auto',tls:''}),vmess({scy:'auto',aid:'1'}),vmess({scy:'auto',aid:undefined}),vmess({scy:'auto',allowInsecure:true}),vmess({scy:'auto',security:'none'}),vmess({scy:undefined}),vmess({scy:'none'})];
-  const f=fixture({input:[accepted,...bad].join('\n')});
-  const {stats,body}=await f.run();
-  assert.equal(stats.sourceLinks,8);
-  assert.equal(stats.deliveredTotal,1);
-  assert.equal(stats.deliveredByProtocol.vmess,1);
-  const link=body.split('\n').find(l=>l.startsWith('vmess://'));
-  const actual=JSON.parse(Buffer.from(link.slice(8),'base64').toString('utf8'));
-  assert.deepEqual({...actual,ps:vmessObject.ps},{...vmessObject,scy:'auto'});
+test('subscription without an eligible VLESS link is not published',async()=>{
+  const f=fixture({input:'trojan://synthetic@example.org:443\nvmess://not-needed'});
+  await assert.rejects(f.run(),/empty_or_unsupported_source/);
 });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generate} from './update.mjs';
-const link=(ip,name='🇫🇷 test',security='tls')=>'trojan://synthetic-password@'+ip+':443?security='+security+'&type=tcp#'+encodeURIComponent(name);
+const link=(ip,name='🇫🇷 test',security='tls')=>'vless://00000000-0000-4000-8000-000000000001@'+ip+':443?security='+security+'&type=tcp#'+encodeURIComponent(name);
 const valid=link('9.9.9.9');
 const info=(ip,country='FR')=>({ip,country_code:country,asn:'AS12345',as_name:'Example Network',as_domain:'example.org'});
 const ranges={success:true,result:{ipv4_cidrs:['1.1.1.0/24'],ipv6_cidrs:['2606:4700::/32']}};

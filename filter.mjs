@@ -1,18 +1,10 @@
-// magic-v4-strict — public IPs or fully audited DNS endpoints; strict geographic and transport policy.
+// magic-v4-strict VLESS-only — public IPs or fully audited DNS endpoints; strict geographic and transport policy.
 const SOURCE_URL = 'https://raw.githubusercontent.com/whoahaow/rjsxrd/refs/heads/main/githubmirror/bypass/bypass-all.txt';
 const MAX_BYTES = 4_000_000;
-// Xray auto selects AES-128-GCM or ChaCha20-Poly1305; require it explicitly.
-const VM_CIPHERS = new Set(['aes-128-gcm','chacha20-poly1305','auto']);
 const FLAG = /[\u{1F1E6}-\u{1F1FF}]{2}/u;
 const bad = reason => ({ok:false,reason});
 const good = (name,clean,integrity) => ({ok:true,name,clean,integrity});
 const lower = x => String(x ?? '').toLowerCase();
-function decode64(s) {
-  s = s.replace(/-/g,'+').replace(/_/g,'/');
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(s) || s.length % 4 === 1) throw Error('base64');
-  return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.padEnd(Math.ceil(s.length/4)*4,'=')), c=>c.charCodeAt(0)));
-}
-function encode64(s) { let binary=''; for(const b of new TextEncoder().encode(s)) binary+=String.fromCharCode(b); return btoa(binary); }
 function decoded(s) { try{return decodeURIComponent(s);}catch{return s;} }
 function split(link) { const i=link.indexOf('#'); return i<0?[link,'']:[link.slice(0,i),link.slice(i+1)]; }
 function flag(name) {return (FLAG.exec(decoded(decoded(name)))||[])[0]||'🌐';}
@@ -33,55 +25,29 @@ function one(q,key) {
   if(values.length>1)throw Error('ambiguous parameter');
   return values[0]??'';
 }
-function uri(link,protocol) {
-  const [base,fragment]=split(link); let u;
-  try {u=new URL(base);}catch{return bad('invalid_uri');}
-  if(!u.hostname||!u.username) return bad('invalid_uri');
-  if(disabledCheck([...u.searchParams])) return bad('certificate_verification_disabled');
+function vless(link) {
+  const [base,fragment]=split(link);let u;
+  try{u=new URL(base);}catch{return bad('invalid_uri');}
+  if(lower(u.protocol)!=='vless:'||!u.hostname||!u.username)return bad('invalid_uri');
+  if(disabledCheck([...u.searchParams]))return bad('certificate_verification_disabled');
   const sec=lower(one(u.searchParams,'security'));
-  if(protocol==='trojan') {
-    // Trojan uses TLS by default; non-TLS transport is rejected.
-    if(sec && sec!=='tls') return bad('trojan_without_tls');
-  } else if(protocol==='hysteria2') {
-    // Hysteria2 uses QUIC/TLS 1.3; reject disabled verification above.
-    if(sec && sec!=='tls') return bad('unrecognized_transport_security');
+  if(sec==='reality'){
+    const pbk=one(u.searchParams,'pbk').trim();
+    const publicKey=one(u.searchParams,'publicKey').trim();
+    if(!pbk&&!publicKey)return bad('reality_missing_public_key');
+    if(pbk&&publicKey&&pbk!==publicKey)return bad('reality_conflicting_public_keys');
+  }else if(sec!=='tls'){
+    return bad('vless_without_verified_transport');
   }
+  // The VLESS connection URI must remain byte-for-byte identical, except for its display fragment.
   return good(fragment,label=>base+'#'+encodeURIComponent(label),out=>split(out)[0]===base);
 }
-// Locate only top-level JSON keys. Preserve all original JSON bytes except ps.
-// This avoids reserializing numbers, nested objects, or any connection settings.
-function jsonFields(raw) {
-  const obj=JSON.parse(raw); if(!obj||typeof obj!=='object'||Array.isArray(obj)) throw Error('not object');
-  const tokens=raw.matchAll(/"(?:\\[\s\S]|[^"\\])*"|[{}\[\]:,]|[^\s{}\[\]:,"]+/g);
-  let depth=0, key=null, start=-1, expectingKey=false; const fields=new Map();
-  for(const t of tokens){const s=t[0], pos=t.index;
-    if(depth===1&&expectingKey&&s.startsWith('"')) {key=JSON.parse(s); if(fields.has(key))throw Error('duplicate key'); expectingKey=false; start=-1;continue;}
-    if(depth===1&&key!==null&&start<0&&s!==':') start=pos;
-    if(depth===1&&key!==null&&(s===','||s==='}')) {if(start<0||start===pos)throw Error('missing value');fields.set(key,[start,pos]);key=null;start=-1;expectingKey=s===',';}
-    if(s==='{'||s==='['){depth++;if(depth===1)expectingKey=true;} else if(s==='}'||s===']')depth--;
-  }
-  return {obj,fields};
-}
-function vmess(link) {
-  const [base,fragment]=split(link); const raw=decode64(base.slice(base.indexOf('://')+3));
-  const {obj:o,fields}=jsonFields(raw);
-  if(!o.add||!o.id||!o.port) return bad('invalid_vmess');
-  if(![0,'0',undefined].includes(o.aid)||![0,'0',undefined].includes(o.alterId)||(o.aid===undefined&&o.alterId===undefined))return bad('vmess_legacy_or_ambiguous_auth');
-  const tls=lower(o.tls)==='tls'; if(!tls)return bad('vmess_without_tls');
-  if(disabledCheck(Object.entries(o))) return bad('certificate_verification_disabled');
-  const cipher=lower(o.scy??o.security??'');
-  if(!VM_CIPHERS.has(cipher)||(o.scy!==undefined&&o.security!==undefined&&lower(o.scy)!==lower(o.security)))return bad('vmess_weak_or_unknown_cipher');
-  const span=fields.get('ps'); const end=raw.lastIndexOf('}');
-  const prefix=span?raw.slice(0,span[0]):raw.slice(0,end)+(fields.size?',':'')+'"ps":';
-  const suffix=span?raw.slice(span[1]):raw.slice(end);
-  const name=typeof o.ps==='string'&&o.ps?o.ps:fragment;
-  const clean=label=>base.slice(0,8)+encode64(prefix+JSON.stringify(label)+suffix)+(fragment?'#'+encodeURIComponent(label):'');
-  const integrity=out=>{const [b]=split(out);const next=decode64(b.slice(8)); const nf=jsonFields(next).fields.get('ps');return !!nf&&next.slice(0,nf[0])===prefix&&next.slice(nf[1])===suffix;};
-  return good(name,clean,integrity);
-}
 function inspect(link,p) {
-  try {if(p==='vmess')return vmess(link); if(['ss','ssr','shadowsocks','shadowsocksr'].includes(p))return bad('shadowsocks_disabled'); if(p==='vless')return bad('vless_disabled'); if(['trojan','hysteria2'].includes(p))return uri(link,p);return bad('unsupported_protocol');}
-  catch{return bad('invalid_or_ambiguous_format');}
+  try{
+    if(p==='vless')return vless(link);
+    if(['ss','ssr','shadowsocks','shadowsocksr'].includes(p))return bad('shadowsocks_disabled');
+    return bad('protocol_disabled');
+  }catch{return bad('invalid_or_ambiguous_format');}
 }
 function inc(o,k){o[k]=(o[k]||0)+1;}
 // Geographic classification. Never changes connection data.
@@ -94,7 +60,7 @@ const BELARUS_CODE = /(?:^|[^\p{L}\p{N}])BY(?=$|[^\p{L}\p{N}])/u;
 const KAZAKHSTAN_LABEL = /(?:^|[^\p{L}\p{N}])(?:kz|kazakhstan|kazakh|казахстан[а-яё]*|қазақстан[а-яәіңғүұқөһ]*|astana|almaty|nur[- ]sultan|астана|алматы|алма[- ]ата|нур[- ]султан)(?=$|[^\p{L}\p{N}])/iu;
 const RUSSIA_LABEL=/(?:^|[^\p{L}\p{N}])(?:ru|russia(?:n)?|rossiya|росси[а-яё]*|москва|moscow|санкт[- ]петербург|st[- .]petersburg|saint[- ]petersburg)(?=$|[^\p{L}\p{N}])/iu;
 function bannedLabels(row) {return [...new Set([...row.flags.filter(c=>BANNED.has(c)), ...(row.russiaLabel?['RU']:[]), ...(row.ukraineLabel?['UA']:[]), ...(row.belarusLabel?['BY']:[]), ...(row.kazakhstanLabel?['KZ']:[])])];}
-const VERSION = 'magic-v4.1-strict';
+const VERSION = 'magic-v4.2-vless-only';
 const CDN_HINT = /cloudflare|akamai|fastly|cloudfront|amazon|google|microsoft|azure|cdn|anycast|edgecast|stackpath|bunny|imperva|incapsula|sucuri|gcore|alibaba|tencent|cachefly|ddos.guard|relay|multi.hop/i;
 function literalIP(host) {
   if(typeof host!=='string')return null;
@@ -116,7 +82,6 @@ function inRange(ip,r){return ip.bits===r.bits&&(ip.num>>r.shift)===(r.num>>r.sh
 const NONPUBLIC=['0.0.0.0/8','10.0.0.0/8','100.64.0.0/10','127.0.0.0/8','169.254.0.0/16','172.16.0.0/12','192.0.0.0/24','192.0.2.0/24','192.168.0.0/16','198.18.0.0/15','198.51.100.0/24','203.0.113.0/24','224.0.0.0/3','::/96','::ffff:0:0/96','fc00::/7','fe80::/10','ff00::/8','2001:db8::/32'].map(cidr);
 function endpoint(link,p){
   const [base,fragment]=split(link); let body=base.slice(base.indexOf('://')+3);
-  if(p==='vmess') {const o=JSON.parse(decode64(body));return {host:o.add,extra:fragment};}
   body=body.split('?')[0];
   const at=body.lastIndexOf('@');if(at<0)return {};
   const m=/^(\[[a-f0-9:]+\]|[^:/?#]+):\d+\/?$/i.exec(body.slice(at+1));
