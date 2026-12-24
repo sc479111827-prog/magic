@@ -11,14 +11,14 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Run offline tests
-        run: node --test test.mjs
+        run: node --test test.mjs resilience.test.mjs
       - name: Generate subscription
         env:
           IPINFO_TOKEN: ${{ secrets.IPINFO_TOKEN }}
