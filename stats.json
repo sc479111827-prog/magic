@@ -20,13 +20,13 @@
     "trojan": 9,
     "vless": 1
   },
-  "deliveredTotal": 1013,
+  "deliveredTotal": 1018,
   "deliveredByProtocol": {
-    "vless": 1013
+    "vless": 1018
   },
   "deliveredByCountry": {
     "US": 298,
-    "NL": 237,
+    "NL": 242,
     "FR": 70,
     "DE": 125,
     "SE": 14,
@@ -65,13 +65,13 @@
   "unchangedNamesDueToIntegrity": 0,
   "connectionIntegrityFailures": 0,
   "geoFilter": true,
-  "excludedTotal": 1175,
+  "excludedTotal": 1170,
   "status": "ok",
   "acceptedBeforeGeo": 1291,
   "securityExcludedTotal": 897,
-  "excludedByGeo": 278,
+  "excludedByGeo": 273,
   "deliveredByLabelCountry": {
-    "unknown": 236,
+    "unknown": 238,
     "DE": 92,
     "GB": 96,
     "SE": 10,
@@ -86,7 +86,7 @@
     "CA": 6,
     "IN": 6,
     "RO": 10,
-    "IT": 26,
+    "IT": 28,
     "HK": 4,
     "SG": 21,
     "JP": 3,
@@ -107,7 +107,7 @@
     "ID": 1,
     "TR": 4,
     "TW": 1,
-    "MX": 2,
+    "MX": 3,
     "AT": 1,
     "IL": 13,
     "ZA": 2,
@@ -135,20 +135,19 @@
       "BY",
       "KZ"
     ],
-    "excludedByGeo": 278,
+    "excludedByGeo": 273,
     "totalAuditedConfigurations": 1291,
     "publicLiteralIPConfigurations": 1156,
     "domainConfigurations": 135,
-    "resolvedDomainConfigurations": 124,
-    "checkedUniqueIPs": 833,
-    "checkedConfigurations": 1280,
-    "requestedUniqueIPs": 833,
+    "resolvedDomainConfigurations": 129,
+    "checkedUniqueIPs": 834,
+    "checkedConfigurations": 1285,
+    "requestedUniqueIPs": 834,
     "lookupStatus": "ok",
     "cloudflareRangesStatus": "ok",
     "decisions": {
       "cdn_or_relay_hint": 107,
-      "dns_failed": 5,
-      "allowed_entry": 1013,
+      "allowed_entry": 1018,
       "candidate": 34,
       "cloudflare_range": 115,
       "allowed_entry_banned_label": 15,
@@ -156,7 +155,7 @@
     },
     "entryCountryByGeoIP": {
       "US": 438,
-      "NL": 240,
+      "NL": 245,
       "FR": 70,
       "DE": 139,
       "RU": 38,
@@ -196,7 +195,7 @@
     },
     "entryCountryByGeoIPNonCDN": {
       "US": 298,
-      "NL": 237,
+      "NL": 242,
       "FR": 70,
       "DE": 126,
       "RU": 34,
@@ -241,8 +240,7 @@
     },
     "dnsUniqueDomains": 85,
     "dnsDecisions": {
-      "resolved": 124,
-      "dns_failed": 5,
+      "resolved": 129,
       "cdn_or_relay_hint": 1
     },
     "labelSignals": {
@@ -257,7 +255,7 @@
       "belarusNameMatches": 0,
       "kazakhstanNameMatches": 1,
       "unknownOrMultipleFlags": 318,
-      "singleFlagMismatch": 390
+      "singleFlagMismatch": 393
     },
     "candidateByCountry": {
       "RU": 34
@@ -266,7 +264,7 @@
       "vless": 34
     },
     "candidateTotal": 34,
-    "projectedDeliveredTotal": 1013,
+    "projectedDeliveredTotal": 1018,
     "candidates": [
       {
         "number": 16,
@@ -4917,6 +4915,12 @@
         "endpointType": "literal"
       },
       {
+        "number": 848,
+        "protocol": "vless",
+        "ipCountry": "NL",
+        "endpointType": "domain"
+      },
+      {
         "number": 849,
         "protocol": "vless",
         "ipCountry": "NL",
@@ -5263,6 +5267,12 @@
         "protocol": "vless",
         "ipCountry": "US",
         "endpointType": "literal"
+      },
+      {
+        "number": 943,
+        "protocol": "vless",
+        "ipCountry": "NL",
+        "endpointType": "domain"
       },
       {
         "number": 944,
@@ -6141,6 +6151,18 @@
         "endpointType": "literal"
       },
       {
+        "number": 1170,
+        "protocol": "vless",
+        "ipCountry": "NL",
+        "endpointType": "domain"
+      },
+      {
+        "number": 1171,
+        "protocol": "vless",
+        "ipCountry": "NL",
+        "endpointType": "domain"
+      },
+      {
         "number": 1172,
         "protocol": "vless",
         "ipCountry": "NL",
@@ -6651,6 +6673,12 @@
         "endpointType": "literal"
       },
       {
+        "number": 1280,
+        "protocol": "vless",
+        "ipCountry": "NL",
+        "endpointType": "domain"
+      },
+      {
         "number": 1281,
         "protocol": "vless",
         "ipCountry": "DE",
@@ -6694,6 +6722,6 @@
   },
   "sourceFingerprint": "b8fd0d2a8b28799007f3e3feb41d246581520d07c869005d4bf996c116f3e8db",
   "publisher": "github-actions",
-  "sourceAttempts": 2,
+  "sourceAttempts": 1,
   "resilienceRevision": 2
 }
